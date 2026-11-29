@@ -261,7 +261,7 @@ Si querés volver al estado "Mineclonia sin mods custom":
 ## Cross-references
 
 - `AGENTS.md` → "Multi-world architecture" → tabla de mundos (Mineclonia ahora menciona este mod)
-- `AGENTS.md` → "Mineclonia-only mod" (sección destacada)
+- `docs/00-SHARED/mods/WORLD_SPECIFIC_MODS.md` → "Mineclonia-only mod" (antes en `AGENTS.md`)
 - `docs/05-MINECLONIA-30004/index.md` → sección "Mods habilitados"
 - `docs/05-MINECLONIA-30004/README.md` → tabla de mods
 - `docs/05-MINECLONIA-30004/install.md` → si querés re-instalar el game base sin perder el mod
