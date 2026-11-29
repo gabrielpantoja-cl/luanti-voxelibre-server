@@ -50,14 +50,14 @@ local PENSAR_CADA = 0.25
 -- golpes; vida: fraccion de VIDA_BASE; alcance: radio para ver enemigos.
 -- Pistola: tiro = fraccion del dano real; cd_tiro: segundos entre disparos;
 -- desvio: error de punteria en grados; reaccion: segundos viendo al enemigo antes
--- del primer disparo; armados: fraccion de bots que llevan pistola.
+-- del primer disparo.
 local DIFICULTADES = {
 	facil   = {label = "Fácil",   vel = 3.2, dano = 0.05, cd = 1.3, vida = 0.6, alcance = 12,
-		tiro = 0.4, cd_tiro = 1.6, desvio = 5.0, reaccion = 0.7,  armados = 0.5},
+		tiro = 0.4, cd_tiro = 1.6, desvio = 5.0, reaccion = 0.7},
 	normal  = {label = "Normal",  vel = 4.0, dano = 0.08, cd = 1.0, vida = 0.8, alcance = 18,
-		tiro = 0.6, cd_tiro = 1.1, desvio = 3.0, reaccion = 0.45, armados = 1},
+		tiro = 0.6, cd_tiro = 1.1, desvio = 3.0, reaccion = 0.45},
 	dificil = {label = "Difícil", vel = 4.8, dano = 0.12, cd = 0.8, vida = 1.0, alcance = 24,
-		tiro = 0.8, cd_tiro = 0.8, desvio = 1.8, reaccion = 0.25, armados = 1},
+		tiro = 0.8, cd_tiro = 0.8, desvio = 1.8, reaccion = 0.25},
 }
 local ORDEN_DIF = {"facil", "normal", "dificil"}
 
@@ -76,8 +76,10 @@ local PISTOLA = {
 }
 
 -- Reparto de roles por equipo (se recorre en ciclo segun cuantos bots haya).
-local ROLES_RIVAL = {"atacante", "defensor", "protector"}
-local ROLES_ALIADO = {"escolta", "defensor"}
+local ROLES_RIVAL = {"atacante", "defensor", "atacante", "protector"}
+local ROLES_ALIADO = {"escolta", "defensor", "escolta"}
+-- Orden en que se reparten las pistolas (una si, una no).
+local ORDEN_ROLES = {"atacante", "escolta", "defensor", "protector"}
 local CORREA = 20             -- un escolta/protector no persigue mas lejos de su protegido
 local CERCA_ATACANTE = 10     -- el atacante armado solo se desvia a pelear a esta distancia
 local RESUMEN_CADA = 300      -- segundos entre resumenes de combate en el log
@@ -1095,6 +1097,21 @@ local function barajar(t)
 	return c
 end
 
+-- La mitad de cada equipo lleva pistola. Se alterna agrupando por rol, para que
+-- en cada rol haya bots de pistola y de espada.
+local function repartir_armas(team)
+	local k = 0
+	for _, rol in ipairs(ORDEN_ROLES) do
+		for id = 1, siguiente_id do
+			local b = bots[id]
+			if b and b.team == team and b.rol == rol then
+				k = k + 1
+				b.arma = k % 2 == 1
+			end
+		end
+	end
+end
+
 local function desplegar()
 	despejar()
 	local humanos = minetest.get_connected_players()
@@ -1114,25 +1131,29 @@ local function desplegar()
 
 	local nombres = barajar(NOMBRES)
 	local n = 0
-	local armados = DIFICULTADES[cfg.dif].armados
-	local con_arma = cfg.pistola and hay_pistola()
-	local roles = {}
 	local function agregar(team, rol, i)
 		n = n + 1
 		siguiente_id = siguiente_id + 1
 		bots[siguiente_id] = {
 			team = team, rol = rol, nombre = nombres[((n - 1) % #nombres) + 1],
 			muerto_hasta = ahora() + n * 0.3,   -- aparecen escalonados
-			ranura = i,
-			arma = con_arma and math.ceil(i * armados) > math.ceil((i - 1) * armados) or false,
+			ranura = i, arma = false,
 		}
-		roles[#roles + 1] = rol .. (bots[siguiente_id].arma and "+pistola" or "")
 	end
 	for i = 1, cfg.rivales do
 		agregar(equipo_rival, ROLES_RIVAL[(i - 1) % #ROLES_RIVAL + 1], i)
 	end
 	for i = 1, cfg.aliados do
 		agregar(equipo_aliado, ROLES_ALIADO[(i - 1) % #ROLES_ALIADO + 1], i)
+	end
+	if cfg.pistola and hay_pistola() then
+		repartir_armas(equipo_rival)
+		repartir_armas(equipo_aliado)
+	end
+	local roles = {}
+	for id = 1, siguiente_id do
+		local b = bots[id]
+		if b then roles[#roles + 1] = b.rol .. (b.arma and "+pistola" or "") end
 	end
 	registrar("despliegue en " .. tostring(mapa() and mapa().dirname) .. " dif=" .. cfg.dif ..
 		": " .. table.concat(roles, ", "))
@@ -1265,7 +1286,7 @@ local function mostrar_menu(pname)
 		fs[#fs + 1] = boton(0.5 + (i - 1) * 3.4, 5.8, 3.2, "d_" .. k, DIFICULTADES[k].label, s.dif == k)
 	end
 	fs[#fs + 1] = "label[0.5,7.2;Bots con pistola:]"
-	fs[#fs + 1] = boton(0.5, 7.5, 3.2, "p_si", "Sí", s.pistola)
+	fs[#fs + 1] = boton(0.5, 7.5, 3.2, "p_si", "Sí, la mitad", s.pistola)
 	fs[#fs + 1] = boton(3.9, 7.5, 3.2, "p_no", "No, solo espada", not s.pistola)
 	fs[#fs + 1] = "button_exit[0.5,8.8;4.9,1;jugar;" .. minetest.formspec_escape("¡Jugar!") .. "]"
 	fs[#fs + 1] = "button_exit[5.6,8.8;4.9,1;sinbots;Jugar sin bots]"

@@ -7,15 +7,16 @@ tenga con quién jugar. Solo se carga en `luanti-ctf.conf` + `worlds/ctf/world.m
 
 - Al entrar (con ≤ 2 jugadores conectados) aparece solo el menú **¿Jugar con bots?**:
   rivales (0–10), compañeros (0–10), dificultad (Fácil / Normal / Difícil) y
-  **Bots con pistola** (Sí / No, solo espada).
+  **Bots con pistola** (Sí, la mitad / No, solo espada).
 - `/bots` vuelve a abrir el menú; `/bots off` los apaga.
 - La elección se guarda (mod_storage) y se reaplica en cada partida nueva.
 - Los bots funcionan con cualquier cantidad de jugadores; no se retiran al conectarse más.
 
 ## Cómo juegan
 
-Los roles se reparten en ciclo: rivales atacante → defensor → protector; compañeros
-escolta → defensor.
+Los roles se reparten en ciclo: rivales atacante → defensor → atacante → protector;
+compañeros escolta → defensor → escolta. Con 10 por equipo: 5 atacantes, 3 defensores y
+2 protectores contra 7 escoltas y 3 defensores.
 
 | Rol | Equipo | Qué hace |
 |---|---|---|
@@ -31,7 +32,7 @@ puesto distinto alrededor de su protegido y no se alejan más de 20 nodos.
 
 | | Fácil | Normal | Difícil |
 |---|---|---|---|
-| Bots con pistola | 1 de cada 2 | todos | todos |
+| Bots con pistola | la mitad | la mitad | la mitad |
 | Daño por disparo (armadura 100) | 8 | 12 | 16 |
 | Segundos entre disparos | 1,6 | 1,1 | 0,8 |
 | Error de puntería | 5° | 3° | 1,8° |
@@ -39,6 +40,8 @@ puesto distinto alrededor de su protegido y no se alejan más de 20 nodos.
 | Golpe de espada (% de la vida) | 5 | 8 | 12 |
 | Vida del bot (de 200) | 120 | 160 | 200 |
 
+- Con la pistola activada, la mitad de cada equipo la lleva y el resto usa solo espada;
+  en cada rol hay de ambos.
 - Disparan entre 4 nodos y su alcance (12 / 18 / 24); más cerca usan la espada.
 - Cargador de 6 tiros y 2,5 s de recarga. Caminando, el error se duplica.
 - El bot que lleva la bandera **no dispara**.

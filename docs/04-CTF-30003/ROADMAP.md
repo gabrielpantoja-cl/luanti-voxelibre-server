@@ -42,6 +42,9 @@ banderas, reubicaciones por atasco).
 - [ ] Fase 1 con jugadores reales: dificultad de la pistola (Fácil ganable por un niño).
 - [ ] La pistola se ve bien en la mano del bot (posición y rotación).
 - [ ] Los defensores se quedan cuidando su bandera y los escoltas/protectores acompañan.
+- [ ] Los bots toman banderas (`banderas_tomadas_por_bots` en el `resumen`).
+- [ ] `savanna_ravine`: en prueba local los bots se quedan en la quebrada (39 reubicaciones en 5 min,
+      contra 2 en 2,5 min en `plain_battle`). Arreglar la navegación o sacarlo de `MAPAS_BOTS`.
 - [ ] Revisar el `resumen` del log tras una sesión y ajustar `desvio`, `cd_tiro` y `tiro`.
 
 ## 2. Decisiones pendientes
@@ -77,4 +80,5 @@ banderas, reubicaciones por atasco).
 |---|---|
 | 2026-11-29 | Fase 1: pistola visible, puntería con error y reacción, cargador y recarga, opción en `/bots` |
 | 2026-11-29 | Roles: rivales atacan, defienden y protegen; compañeros escoltan y defienden la bandera |
+| 2026-11-29 | Ajuste tras jugar: más atacantes rivales (los bots no tomaban banderas) y pistola en la mitad de cada equipo |
 | 2026-11-29 | Resumen de combate en el log |
