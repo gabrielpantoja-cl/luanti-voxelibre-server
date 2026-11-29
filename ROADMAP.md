@@ -11,7 +11,7 @@ Este documento cubre las prioridades **transversales** del servidor (operaciones
 | Wetlands | 30000 | VoxeLibre 0.90.1 | Supervivencia dura, sin PvP, identidad compasiva y plant-based |
 | Valdivia | 30001 | VoxeLibre + Arnis/OSM | Recreación explorable de Valdivia |
 | GAELSIN | 30002 | VoxeLibre 0.90.1 | Supervivencia con PvP y hostiles nocturnos |
-| Plano | 30003 | Mineclonia | Mundo totalmente plano, creativo y sin daño (reemplazó CTF el 2026-09-13) |
+| CTF | 30003 | Capture The Flag (rubenwardy) | Capturar la bandera con bots; volvió el 2026-11-15 reemplazando a Plano |
 | Mineclonia | 30004 | Mineclonia 0.123.0 | Supervivencia, daño activo, sin PvP, experiencia fiel a Minecraft |
 
 Los valores operativos deben verificarse primero en `server/config/luanti-<mundo>.conf` y, para mods, en el `world.mt` autoritativo de cada mundo en el VPS.
@@ -23,7 +23,7 @@ Los valores operativos deben verificarse primero en `server/config/luanti-<mundo
 | Wetlands (30000) | [`docs/01-ORIGINAL-30000/ROADMAP.md`](docs/01-ORIGINAL-30000/ROADMAP.md) |
 | Valdivia (30001) | [`docs/02-VALDIVIA-30001/ROADMAP.md`](docs/02-VALDIVIA-30001/ROADMAP.md) |
 | GAELSIN (30002) | [`docs/03-GAELSIN-30002/ROADMAP.md`](docs/03-GAELSIN-30002/ROADMAP.md) |
-| Plano (30003) | [`docs/04-PLANO-30003/ROADMAP.md`](docs/04-PLANO-30003/ROADMAP.md) |
+| CTF (30003) | [`docs/04-CTF-30003/ROADMAP.md`](docs/04-CTF-30003/ROADMAP.md) |
 | Mineclonia (30004) | [`docs/05-MINECLONIA-30004/ROADMAP.md`](docs/05-MINECLONIA-30004/ROADMAP.md) |
 
 Formato común: `Última revisión`, convención `[ ]`/`[~]`/`[x]` y secciones **1. Verificar en el juego**, **2. Decisiones pendientes**, **3. Deuda técnica y limpieza**, **4. Contenido y experiencia**, más una tabla **Hecho recientemente**. Una sección sin tareas se deja con _Sin pendientes._ en vez de borrarla.

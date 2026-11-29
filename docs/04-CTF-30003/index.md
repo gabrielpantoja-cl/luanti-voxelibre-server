@@ -40,6 +40,16 @@ git clone --recursive https://github.com/MT-CTF/capturetheflag.git server/games/
 También se puede descargar desde ContentDB (`content.luanti.org/packages/rubenwardy/capturetheflag`),
 pero la versión git siempre está más actualizada.
 
+## Copia local para pruebas
+
+El juego vive en `server/games/capturetheflag/` (ignorado por git). Para traer la misma
+versión que corre en producción:
+
+```bash
+ssh <VPS_USER>@<VPS_IP> "cd <PROJECT_PATH>/server/games && sudo tar --exclude=.git -cz capturetheflag" \
+    | tar -xz -C server/games
+```
+
 ## Cómo funciona
 
 - Mapa generado con `singlenode` (sin terreno por defecto); el juego genera su propio terreno.
@@ -121,9 +131,10 @@ Conectarse a `luanti.gabrielpantoja.cl:30003`. Debería empezar una ronda autom�
 ## Bots para jugar solo (`wetlands_ctf_bots`, 2026-11-15)
 
 Con uno o dos jugadores el CTF queda vacío, así que hay bots: al entrar aparece un
-menú para elegir rivales (0–6), compañeros (0–3) y dificultad; `/bots` lo reabre y
-`/bots off` los apaga. Con más de 2 jugadores se retiran solos. Con bots activos la
-rotación usa solo mapas abiertos. Detalle en `server/mods/wetlands_ctf_bots/README.md`.
+menú para elegir rivales y compañeros (0–10), dificultad y si usan pistola; `/bots` lo
+reabre y `/bots off` los apaga. Con bots activos la rotación usa solo mapas abiertos.
+Detalle en `server/mods/wetlands_ctf_bots/README.md`; pendientes en
+[`ROADMAP.md`](ROADMAP.md).
 
 Activación: `load_mod_wetlands_ctf_bots = true` en `luanti-ctf.conf` **y** en
 `server/worlds/ctf/world.mt` del VPS.

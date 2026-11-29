@@ -6,20 +6,54 @@ tenga con quién jugar. Solo se carga en `luanti-ctf.conf` + `worlds/ctf/world.m
 ## Uso
 
 - Al entrar (con ≤ 2 jugadores conectados) aparece solo el menú **¿Jugar con bots?**:
-  rivales (0–10), compañeros (0–10) y dificultad (Fácil / Normal / Difícil).
+  rivales (0–10), compañeros (0–10), dificultad (Fácil / Normal / Difícil) y
+  **Bots con pistola** (Sí / No, solo espada).
 - `/bots` vuelve a abrir el menú; `/bots off` los apaga.
 - La elección se guarda (mod_storage) y se reaplica en cada partida nueva.
 - Los bots funcionan con cualquier cantidad de jugadores; no se retiran al conectarse más.
 
 ## Cómo juegan
 
+Los roles se reparten en ciclo: rivales atacante → defensor → protector; compañeros
+escolta → defensor.
+
 | Rol | Equipo | Qué hace |
 |---|---|---|
-| Atacante (mitad de los rivales, redondeado arriba) | rival | Va por la bandera enemiga, la lleva a su base; escolta al bot que la lleva |
-| Defensor | rival | Patrulla a ~7 nodos de su bandera, ataca a quien se acerque |
-| Escolta | tu equipo | Te sigue y ataca a los enemigos que se te acercan |
+| Atacante | rival | Va por la bandera enemiga y la lleva a su base; dispara a los lejanos sin detenerse |
+| Protector | rival | Acompaña al bot que lleva la bandera (o a un atacante); sin atacantes, avanza |
+| Escolta | tu equipo | Te sigue, o sigue al humano de tu equipo que lleva la bandera, y lo cubre |
+| Defensor | ambos | Patrulla a ~7 nodos de su bandera y enfrenta a quien se acerque |
 
-Todos persiguen a quien lleve la bandera de su equipo. Pelean cuerpo a cuerpo.
+Todos persiguen a quien lleve la bandera de su equipo. Escoltas y protectores toman un
+puesto distinto alrededor de su protegido y no se alejan más de 20 nodos.
+
+## Combate
+
+| | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Bots con pistola | 1 de cada 2 | todos | todos |
+| Daño por disparo (armadura 100) | 8 | 12 | 16 |
+| Segundos entre disparos | 1,6 | 1,1 | 0,8 |
+| Error de puntería | 5° | 3° | 1,8° |
+| Reacción antes del primer tiro | 0,7 s | 0,45 s | 0,25 s |
+| Golpe de espada (% de la vida) | 5 | 8 | 12 |
+| Vida del bot (de 200) | 120 | 160 | 200 |
+
+- Disparan entre 4 nodos y su alcance (12 / 18 / 24); más cerca usan la espada.
+- Cargador de 6 tiros y 2,5 s de recarga. Caminando, el error se duplica.
+- El bot que lleva la bandera **no dispara**.
+- Las balas no rompen bloques, no hay fuego amigo y no afectan a jugadores inmunes.
+- Daño a jugadores: `set_hp` con `reason = {type = "set_hp"}`.
+- Daño a bots: con las armas normales del CTF. Reaparecen en su base a los 8 s.
+- **Bandera**: si un bot toma la tuya, el poste queda como `flag_captured_top`; si lo
+  eliminas, vuelve. Si llega a su base (y su bandera está en casa), **ganan los bots**
+  y empieza otra partida (`ctf_modebase.start_new_match(5)`). Si tú capturas la de
+  ellos, es la captura normal del CTF.
+- **Navegación**: `minetest.find_path` por tramos de ~26 nodos; si se atasca salta,
+  replanifica y a los 7 s se reubica unos nodos más adelante.
+- **Mapas**: con bots activos, la rotación se limita a mapas abiertos (`MAPAS_BOTS`).
+  Al activar bots estando solo en otro mapa, se cambia de partida a uno de esos.
+- **Log**: despliegue, jugadores eliminados y un `resumen` de combate cada 5 min.
 
 ## Mensajes (menos ruido en el chat)
 
@@ -35,24 +69,11 @@ Todos persiguen a quien lleve la bandera de su equipo. Pelean cuerpo a cuerpo.
 (`ctf_modebase:summary`), que en celular no se podía cerrar (no hay Esc). Envuelve
 `ctf_gui.show_formspec` en vez de parchear el juego, que está en `.gitignore`.
 
-- **Daño a jugadores**: `set_hp` con `reason = {type = "set_hp"}`, un % del `hp_max`
-  según la dificultad (5 / 8 / 12 %). Respetan la inmunidad de respawn del CTF.
-- **Daño a bots**: con las armas normales del CTF (espada, rifle). Vida = 60 / 80 / 100 %
-  de 200. Sin fuego amigo. Reaparecen en su base a los 8 s.
-- **Bandera**: si un bot toma la tuya, el poste queda como `flag_captured_top`; si lo
-  eliminas, vuelve. Si llega a su base (y su bandera está en casa), **ganan los bots**
-  y empieza otra partida (`ctf_modebase.start_new_match(5)`). Si tú capturas la de
-  ellos, es la captura normal del CTF.
-- **Navegación**: `minetest.find_path` por tramos de ~26 nodos; si se atasca salta,
-  replanifica y a los 7 s se reubica unos nodos más adelante.
-- **Mapas**: con bots activos, la rotación se limita a mapas abiertos (`MAPAS_BOTS`).
-  Al activar bots estando solo en otro mapa, se cambia de partida a uno de esos.
-
 ## Detalles técnicos
 
 - Entidades, no jugadores falsos: el CTF ignora golpes de no-jugadores
   (`features.lua` `on_punchplayer`) y la toma de bandera exige jugador.
 - `static_save = false` + forceload transitorio del bloque de cada bot y de ambas
-  bases (`max_forceloaded_blocks = 32` en `luanti-ctf.conf`); si un bot igual se
+  bases (`max_forceloaded_blocks = 48` en `luanti-ctf.conf`); si un bot igual se
   descarga, el gestor lo hace reaparecer.
 - Cada bot guarda el id de partida; uno de una partida vieja se borra solo.
