@@ -31,6 +31,35 @@ local ADMIN_NAMES = {
 	["gabo"] = true,
 }
 
+-- Jugadores en modo creativo (inventario con todos los items, vuelo,
+-- velocidad y noclip) sin ser admin.
+-- 2026-12-14: pollito_exe, personaje de Luciano.
+local CREATIVE_NAMES = {
+	["pollito_exe"] = true,
+}
+
+local CREATIVE_PRIVS = {
+	interact = true,
+	shout = true,
+	teleport = true,
+	creative = true,
+	fast = true,
+	fly = true,
+	noclip = true,
+}
+
+local function target_privs(name)
+	if ADMIN_NAMES[name] then return admin_privs() end
+	if CREATIVE_NAMES[name] then return CREATIVE_PRIVS end
+	return DEFAULT_PRIVS
+end
+
+local function role(name)
+	if ADMIN_NAMES[name] then return " (admin)" end
+	if CREATIVE_NAMES[name] then return " (creativo)" end
+	return " (supervivencia)"
+end
+
 -- 2026-07-30: VEGAN_WELCOME ya no se envia al join (chat minimalista).
 -- La bienvenida breve vive en `motd` (luanti-original.conf) y /veganinfo
 -- sigue disponible bajo demanda.
@@ -45,11 +74,11 @@ local VEGAN_MODS = {
 -- Mensaje de bienvenida + privs para jugadores NUEVOS
 minetest.register_on_newplayer(function(player)
 	local name = player:get_player_name()
-	local target = ADMIN_NAMES[name] and admin_privs() or DEFAULT_PRIVS
+	local target = target_privs(name)
 
 	minetest.set_player_privs(name, target)
 	minetest.log("action", "[" .. modname .. "] Privilegios otorgados a nuevo jugador: " .. name
-		.. (ADMIN_NAMES[name] and " (admin)" or " (supervivencia)"))
+		.. role(name))
 end)
 
 -- Reconcilia privilegios al reconectar un jugador existente. Garantiza que
@@ -66,7 +95,7 @@ end)
 -- de cualquier callback de otro mod en este mismo join.
 minetest.register_on_joinplayer(function(player)
 	local name = player:get_player_name()
-	local target = ADMIN_NAMES[name] and admin_privs() or DEFAULT_PRIVS
+	local target = target_privs(name)
 	local current = minetest.get_player_privs(name)
 	local changed = false
 
@@ -87,18 +116,21 @@ minetest.register_on_joinplayer(function(player)
 	if changed then
 		minetest.set_player_privs(name, current)
 		minetest.log("action", "[" .. modname .. "] Privilegios reconciliados para " .. name
-			.. (ADMIN_NAMES[name] and " (admin)" or " (supervivencia)"))
+			.. role(name))
 	end
 
 	-- Forzar gamemode survival para no-admin (incluso si pvp_arena lo
 	-- intento setear a creative en este mismo join). Deferred 0s para
 	-- correr al final del tick actual, despues de otros on_joinplayer.
+	-- Jugadores en CREATIVE_NAMES reciben gamemode creative (inventario
+	-- creativo de VoxeLibre); el admin queda como este.
 	if not ADMIN_NAMES[name] then
+		local mode = CREATIVE_NAMES[name] and "creative" or "survival"
 		minetest.after(0, function()
 			local p = minetest.get_player_by_name(name)
 			if p then
-				p:get_meta():set_string("gamemode", "survival")
-				minetest.log("action", "[" .. modname .. "] gamemode forzado a survival para " .. name)
+				p:get_meta():set_string("gamemode", mode)
+				minetest.log("action", "[" .. modname .. "] gamemode forzado a " .. mode .. " para " .. name)
 			end
 		end)
 	end
