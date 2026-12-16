@@ -34,8 +34,10 @@ local ADMIN_NAMES = {
 -- Jugadores en modo creativo (inventario con todos los items, vuelo,
 -- velocidad y noclip) sin ser admin.
 -- 2026-12-14: pollito_exe, personaje de Luciano.
+-- 2026-12-16: AMIGO67, amigo del servidor.
 local CREATIVE_NAMES = {
 	["pollito_exe"] = true,
+	["AMIGO67"] = true,
 }
 
 local CREATIVE_PRIVS = {
