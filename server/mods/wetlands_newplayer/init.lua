@@ -48,6 +48,7 @@ local CREATIVE_PRIVS = {
 	fast = true,
 	fly = true,
 	noclip = true,
+	settime = true,
 }
 
 local function target_privs(name)
