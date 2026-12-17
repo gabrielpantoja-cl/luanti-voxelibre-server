@@ -8,7 +8,7 @@ Documentación técnica del servidor educativo Wetlands, con 5 mundos activos.
 |--------|-------|-------|------|----------|
 | 30000 | [Wetlands](01-ORIGINAL-30000/) | VoxeLibre | Supervivencia / Educación | No |
 | 30001 | [Valdivia](02-VALDIVIA-30001/) | VoxeLibre | Ciudad OSM / Exploración | Sí |
-| 30002 | [67](03-67-30002/) | Mineclonia (fork de VoxeLibre) | Supervivencia, semilla `apple` | No |
+| 30002 | [67](03-67-30002/) | Mineclonia (fork de VoxeLibre) | Supervivencia, semilla `apple`, PvP | Sí |
 | 30003 | [CTF](04-CTF-30003/) | Capture The Flag (rubenwardy) | Equipos / captura la bandera | Sí |
 | 30004 | [Plano](05-PLANO-30004/) | Mineclonia (fork de VoxeLibre) | Mundo plano / Construcción creativa | No |
 

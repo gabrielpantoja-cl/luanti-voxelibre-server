@@ -13,7 +13,7 @@ cuyo mundo quedó archivado en el VPS como `server/worlds/gaelsin_OLD-20261217`.
 | Juego | `server/games/mineclonia/` (compartido con Plano, 30004) |
 | Mundo | `server/worlds/67/` (gitignored, solo en el VPS) |
 | Mapgen | `v7`, `fixed_map_seed = apple` (congelados en `map_meta.txt` al crear el mundo) |
-| Modo | supervivencia: daño, hambre, mobs hostiles de noche; sin PvP, sin fuego ni TNT |
+| Modo | supervivencia normal: daño, hambre, mobs hostiles de noche, PvP, fuego y TNT activos |
 | Privilegios nuevos | `default_privs = interact,shout` (en Mineclonia `default_privs` sí funciona) |
 | Mods custom | `wetlands_mundos`, `wetlands_mineclonia_fixes`, `wetlands_contact` (`/gabo`), `valdivia_aviso_entrada` |
 

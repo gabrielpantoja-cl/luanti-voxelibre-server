@@ -10,7 +10,7 @@ Este documento cubre las prioridades **transversales** del servidor (operaciones
 |---|---:|---|---|
 | Wetlands | 30000 | VoxeLibre 0.90.1 | Supervivencia dura, sin PvP, identidad compasiva y plant-based |
 | Valdivia | 30001 | VoxeLibre + Arnis/OSM | Recreación explorable de Valdivia |
-| 67 | 30002 | Mineclonia 0.123.0 | Supervivencia, semilla `apple`, sin PvP (reemplazó a GAELSIN el 2026-12-17) |
+| 67 | 30002 | Mineclonia 0.123.0 | Supervivencia, semilla `apple`, PvP, fuego y TNT (reemplazó a GAELSIN el 2026-12-17) |
 | CTF | 30003 | Capture The Flag (rubenwardy) | Capturar la bandera con bots; volvió el 2026-11-15 reemplazando a Plano |
 | Plano | 30004 | Mineclonia 0.123.0 | Mundo plano creativo para construir (reemplazó a Mineclonia supervivencia el 2026-12-17) |
 

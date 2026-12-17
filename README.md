@@ -14,7 +14,7 @@ See the per-world docs for what each world offers:
 |------|-------|-----------|------|-----|
 | 30000 | Wetlands | VoxeLibre | Hard survival, compassionate and plant-based | No |
 | 30001 | Valdivia | VoxeLibre + OSM | Exploration/survival | See world rules |
-| 30002 | 67 | Mineclonia | Survival, seed `apple` | No |
+| 30002 | 67 | Mineclonia | Survival, seed `apple` | Yes |
 | 30003 | CTF | Capture The Flag (rubenwardy) | Team rounds, capture the enemy flag | Yes (team vs team) |
 | 30004 | Plano | Mineclonia | Flat world, creative, building | No |
 
@@ -66,7 +66,7 @@ A real-world recreation of Valdivia, Chile, generated from OpenStreetMap data vi
 
 ### 67 — port `30002`
 
-[Mineclonia](https://codeberg.org/mineclonia/mineclonia) survival world generated from seed `apple` (mapgen v7): damage, hunger and hostile mobs at night, no PvP, no fire/TNT. Replaced the VoxeLibre world GAELSIN on 2026-12-17.
+[Mineclonia](https://codeberg.org/mineclonia/mineclonia) survival world generated from seed `apple` (mapgen v7): damage, hunger, hostile mobs at night, PvP, fire and TNT on. Replaced the VoxeLibre world GAELSIN on 2026-12-17.
 
 ### CTF — port `30003`
 

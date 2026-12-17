@@ -26,8 +26,8 @@ REPO_ROOT="${PROJECT_PATH:-$(cd "$(dirname "$0")/.." && pwd)}"
 CONTAINER_UID=1000
 
 case "$WORLD" in
-    67)    LABEL="67";    ENABLE_DAMAGE=true;  CREATIVE=false ;;
-    plano) LABEL="Plano"; ENABLE_DAMAGE=false; CREATIVE=true ;;
+    67)    LABEL="67";    ENABLE_DAMAGE=true;  CREATIVE=false; PVP=true ;;
+    plano) LABEL="Plano"; ENABLE_DAMAGE=false; CREATIVE=true;  PVP=false ;;
     *) echo "Uso: sudo $0 {67|plano}" >&2; exit 1 ;;
 esac
 
@@ -53,6 +53,9 @@ player_backend = sqlite3
 auth_backend = sqlite3
 mod_storage_backend = sqlite3
 enable_damage = ${ENABLE_DAMAGE}
+enable_pvp = ${PVP}
+enable_fire = ${PVP}
+enable_tnt = ${PVP}
 creative_mode = ${CREATIVE}
 server_announce = false
 load_mod_wetlands_mundos = true
