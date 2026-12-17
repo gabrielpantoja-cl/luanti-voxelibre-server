@@ -14,3 +14,4 @@ load_mod_valdivia_aviso_entrada = true
 enable_pvp = true
 enable_fire = true
 enable_tnt = true
+load_mod_wetlands_rollback_flush = true
