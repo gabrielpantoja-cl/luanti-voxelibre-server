@@ -11,3 +11,6 @@ load_mod_wetlands_mundos = true
 load_mod_wetlands_mineclonia_fixes = true
 load_mod_wetlands_contact = true
 load_mod_valdivia_aviso_entrada = true
+enable_pvp = true
+enable_fire = true
+enable_tnt = true
