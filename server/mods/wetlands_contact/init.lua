@@ -26,9 +26,9 @@ local http = minetest.request_http_api()
 local PORT_WORLD_NAMES = {
 	["30000"] = "Wetlands",
 	["30001"] = "Valdivia",
-	["30002"] = "GAELSIN",
+	["30002"] = "67",
 	["30003"] = "CTF",
-	["30004"] = "Mineclonia",
+	["30004"] = "Plano",
 }
 local MIN_CHARS = 2              -- "hola", "ayuda!" valen; solo se rechaza 1 letra suelta
 local MAX_CHARS = 300
@@ -45,7 +45,6 @@ local RELAY_KEY_CONTEXT = "wetlands-contact-relay-v1"
 local WORLD_IDS_BY_PORT = {
 	["30000"] = "original",
 	["30001"] = "valdivia",
-	["30002"] = "gaelsin",
 }
 
 -- Anuncio en el HUD (esquina inferior derecha) al entrar al mundo.
@@ -113,7 +112,7 @@ local function world_id()
 	local configured = conf and conf:get("world_id")
 	if configured and configured ~= "" then
 		-- Para mundos cuyo puerto interno coincide con el externo (original,
-		-- valdivia), validamos consistencia. Para mundos como GAELSIN (puerto
+		-- valdivia), validamos consistencia. Para mundos como 67 o plano (puerto
 		-- interno 30000 = mismo que Wetlands), el conf es la fuente de verdad.
 		if (configured == "original" or configured == "valdivia") and
 				expected and configured ~= expected then

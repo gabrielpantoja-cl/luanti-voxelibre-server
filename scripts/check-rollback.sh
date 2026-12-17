@@ -14,20 +14,20 @@
 # resultado en el acto, ejecuta /rollback_flush en el juego antes de correr
 # este script.
 #
-# USO: ./scripts/check-rollback.sh [mundo]     (por defecto: gaelsin)
+# USO: ./scripts/check-rollback.sh [mundo]     (por defecto: original)
 
 set -euo pipefail
 
-WORLD="${1:-gaelsin}"
+WORLD="${1:-original}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DB="$REPO_DIR/server/worlds/$WORLD/rollback.sqlite"
 
 case "$WORLD" in
     original)   CONTAINER="luanti-voxelibre-server" ;;
     valdivia)   CONTAINER="luanti-valdivia-server" ;;
-    gaelsin)    CONTAINER="luanti-gaelsin-server" ;;
+    67)         CONTAINER="luanti-67-server" ;;
     ctf)        CONTAINER="luanti-ctf-server" ;;
-    mineclonia) CONTAINER="luanti-mineclonia-server" ;;
+    plano)      CONTAINER="luanti-plano-server" ;;
     *) echo "ERROR: mundo desconocido '$WORLD'" >&2; exit 1 ;;
 esac
 

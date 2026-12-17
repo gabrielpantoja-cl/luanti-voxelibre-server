@@ -17,13 +17,13 @@
 #
 # USO
 #   ./scripts/prune-rollback.sh <mundo> [dias] [--dry-run]
-#   ./scripts/prune-rollback.sh gaelsin            # poda a 90 dias
-#   ./scripts/prune-rollback.sh gaelsin 30
-#   ./scripts/prune-rollback.sh gaelsin 90 --dry-run
+#   ./scripts/prune-rollback.sh original            # poda a 90 dias
+#   ./scripts/prune-rollback.sh original 30
+#   ./scripts/prune-rollback.sh original 90 --dry-run
 #
 # CRON MENSUAL EN EL VPS (host, no el sidecar: necesita el socket de docker)
 #   0 5 1 * * ~/luanti-voxelibre-server/scripts/prune-rollback.sh \
-#     gaelsin 90 >> ~/rollback-prune.log 2>&1
+#     original 90 >> ~/rollback-prune.log 2>&1
 
 set -euo pipefail
 
@@ -50,9 +50,9 @@ DB="$REPO_DIR/server/worlds/$WORLD/rollback.sqlite"
 case "$WORLD" in
     original)   CONTAINER="luanti-voxelibre-server" ;;
     valdivia)   CONTAINER="luanti-valdivia-server" ;;
-    gaelsin)    CONTAINER="luanti-gaelsin-server" ;;
+    67)         CONTAINER="luanti-67-server" ;;
     ctf)        CONTAINER="luanti-ctf-server" ;;
-    mineclonia) CONTAINER="luanti-mineclonia-server" ;;
+    plano)      CONTAINER="luanti-plano-server" ;;
     *) echo "ERROR: mundo desconocido '$WORLD'" >&2; exit 1 ;;
 esac
 

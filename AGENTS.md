@@ -22,7 +22,7 @@ This repo (`luanti-voxelibre-server`) owns **all** Luanti code, config, mods, la
 - **Mod language**: Lua. No build system, no package manager, no tests — changes are validated by running the server and playing.
 - **VPS**: Oracle Cloud Free Tier, ARM aarch64. SSH as `<VPS_USER>@<VPS_IP>` (a working SSH config / default key is assumed).
 - **Deployment**: manual `git pull` on the VPS. There are **no GitHub Actions workflows** in this repo.
-- **Ports**: 30000/UDP (Wetlands), 30001/UDP (Valdivia), 30002/UDP (GAELSIN), 30003/UDP (CTF), 30004/UDP (Mineclonia), 80/443 (landing page via nginx on the VPS).
+- **Ports**: 30000/UDP (Wetlands), 30001/UDP (Valdivia), 30002/UDP (67), 30003/UDP (CTF), 30004/UDP (Plano), 80/443 (landing page via nginx on the VPS).
 - **UI language**: Spanish.
 
 ## File Structure
@@ -79,7 +79,7 @@ Luanti only treats a line as a comment when it **starts** with `#` (`Settings::p
 
 ### `world.mt` mirror in the repo (`server/config/world-mt/`)
 
-- `server/config/world-mt/<world>.world.mt` is a **read-only snapshot** of each live `world.mt` (original, valdivia, gaelsin, ctf, mineclonia), refreshed with `./scripts/sync-world-mt.sh [world ...]` (requires `source .env`). Use it to see from the repo which mods each world actually loads and to diff against the `.conf`.
+- `server/config/world-mt/<world>.world.mt` is a **read-only snapshot** of each live `world.mt` (original, valdivia, 67, ctf, plano), refreshed with `./scripts/sync-world-mt.sh [world ...]` (requires `source .env`). Use it to see from the repo which mods each world actually loads and to diff against the `.conf`.
 - **It never flows back to the VPS.** Edit the real `world.mt` over SSH, then sync the mirror. If the mirror and the `.conf` disagree, the mirror (= `world.mt`) is what the server does.
 - **Why not version `server/worlds/<world>/world.mt` directly:** that path is the live, bind-mounted file. If it were tracked, every `git pull` on the VPS would overwrite it, or would get blocked because the VPS copy differs. Until 2026-11-10, `.gitignore` tracked `original/` and `valdivia/` that way, and both were stale relative to the VPS. They were untracked (`git rm --cached`, no files deleted) and the line `!server/worlds/*/world.mt` was removed from `.gitignore`.
 - `server/config/world.mt` (old, from the 2025 config backup) is **not** the mirror and is not read by any server.
@@ -178,11 +178,11 @@ Details (dual NPC model system, converter fallback, skin sites that 403, history
 |-------|-----------|------|--------|---------|
 | Wetlands | `luanti-voxelibre-server` | 30000/UDP | `luanti-original.conf` | Main world — hard survival, no PvP, compassionate / plant-based identity |
 | Valdivia | `luanti-valdivia-server` | 30001/UDP | `luanti-valdivia.conf` | Real-world recreation of Valdivia, Chile from OpenStreetMap (Arnis PR #808) |
-| GAELSIN | `luanti-gaelsin-server` | 30002/UDP | `luanti-gaelsin.conf` | Pure VoxeLibre survival world generated from seed `GAELSIN` (mapgen v7) — PvP on, hostile mobs at night, creepers blocked, no area protection; minimal mod set |
+| 67 | `luanti-67-server` | 30002/UDP | `luanti-67.conf` | Mineclonia (no es VoxeLibre) **supervivencia** desde 2026-12-17: semilla `apple`, mapgen v7, daño y mobs hostiles de noche, sin PvP ni fire/TNT. Reemplazó a GAELSIN (VoxeLibre, archivado en el VPS como `server/worlds/gaelsin_OLD-20261217`). Mods: `wetlands_mundos`, `wetlands_mineclonia_fixes`, `wetlands_contact`, `valdivia_aviso_entrada`. Setup: `scripts/setup-mineclonia-world.sh 67`. Ver `docs/03-67-30002/README.md`. |
 | CTF | `luanti-ctf-server` | 30003/UDP | `luanti-ctf.conf` | Capture The Flag de rubenwardy (`MT-CTF/capturetheflag`, **no es VoxeLibre**): dos equipos, rondas automáticas, mapas rotativos; `singlenode` + `backend = dummy`. El juego se clona **solo en el VPS** (`server/games/capturetheflag`, gitignored). Volvió el 2026-11-15 reemplazando a "Plano". Ver `docs/04-CTF-30003/index.md`. |
-| Mineclonia | `luanti-mineclonia-server` | 30004/UDP | `luanti-mineclonia.conf` | Mineclonia 0.123.0 (fork de VoxeLibre, no es VoxeLibre) — **modo supervivencia**, dano activo, mobs agresivos de noche, sin PvP ni fire/TNT (anti-grief). Desde 2026-11-15 corre `world16` (mapgen v7, seed `7572839058019404764`, creado en local); el mundo singlenode anterior quedó en el VPS como `server/worlds/mineclonia.bak-20261115`. Mods custom: `wetlands_mineclonia_trampas` (bloque "stone-like" que al pisarlo muestra un mensaje amistoso en chat + corazones), `wetlands_contact` (`/gabo`, con respuestas desde Telegram) y `valdivia_aviso_entrada` (aviso "X joining..."). Ver `docs/05-MINECLONIA-30004/README.md`. |
+| Plano | `luanti-plano-server` | 30004/UDP | `luanti-plano.conf` | Mineclonia **totalmente plano, creativo sin daño**, para construir, desde 2026-12-17 (mundo nuevo). Misma receta flat del Plano retirado del 30003, más `mcl_villages_village_chance = 0` (sin aldeas: el generador clásico de `mcl_villages` ignora `nodecorations`). Reemplazó a Mineclonia supervivencia (`world16`, archivado en el VPS como `server/worlds/mineclonia_OLD-20261217`). Mismos 4 mods que 67. Setup: `scripts/setup-mineclonia-world.sh plano`. Ver `docs/05-PLANO-30004/README.md`. |
 
-All containers share `server/games/` and `server/mods/`. Valdivia uses `singlenode` with a pre-generated `map.sqlite` (~420 MB, not in git); Mineclonia is served from `server/games/mineclonia/` (committed). CTF's game is **not in git**: it is cloned with submodules on the VPS into `server/games/capturetheflag` (UID 1000 there: clone in `/tmp`, `sudo mv`). `wetlands_flatworld`, `wetlands_ctf` and `ctf_guns` are vestigial and **not loaded**.
+All containers share `server/games/` and `server/mods/`. Valdivia uses `singlenode` with a pre-generated `map.sqlite` (~420 MB, not in git); 67 and Plano share the Mineclonia game in `server/games/mineclonia/` (committed); their worlds need a `world.mt` before the first start (`scripts/setup-mineclonia-world.sh`). CTF's game is **not in git**: it is cloned with submodules on the VPS into `server/games/capturetheflag` (UID 1000 there: clone in `/tmp`, `sudo mv`). `wetlands_flatworld`, `wetlands_ctf` and `ctf_guns` are vestigial and **not loaded**.
 
 World-specific custom mods (one line each; full notes in [`docs/00-SHARED/mods/WORLD_SPECIFIC_MODS.md`](docs/00-SHARED/mods/WORLD_SPECIFIC_MODS.md) and each mod's README/doc):
 
@@ -195,7 +195,7 @@ World-specific custom mods (one line each; full notes in [`docs/00-SHARED/mods/W
 | `valdivia_hotel_cartel` | Valdivia | 6×4 Hotel Dreams directory mural (`/cartel`, `/pisos`), data in `pisos.json` |
 | `valdivia_hotel_pisos` | Valdivia | One hotel floor per player via `is_protected` wrapper; elevator zone admin-only; geometry in `huella.json` |
 | `wetlands_ctf_bots`, `wetlands_mundos` | CTF | Entity bots (rivals/allies, `/bots`) so kids can play alone |
-| `wetlands_mineclonia_trampas` | Mineclonia | Stone-looking node that shows a friendly chat message + hearts when stepped on |
+| `wetlands_mineclonia_trampas` | (none since 2026-12-17; was Mineclonia 30004) | Stone-looking node that shows a friendly chat message + hearts when stepped on |
 
 Flat-world mapgen recipe (from the retired Plano world, with its three traps): see `WORLD_SPECIFIC_MODS.md` and `docs/04-PLANO-30003/index.md`. Every `mg_*` setting is frozen into `map_meta.txt` at world creation.
 
@@ -250,10 +250,12 @@ Detailed docs live under `docs/`, organized by world/port. Read these when you n
 Each world folder has a `ROADMAP.md` (single list of pending work, same checklist format); cross-world priorities live in the root `ROADMAP.md`.
 - `docs/01-ORIGINAL-30000/` — Wetlands main world, hard survival without PvP (port 30000)
 - `docs/02-VALDIVIA-30001/current.md` — Valdivia OSM recreation (port 30001); pending work lives in `docs/02-VALDIVIA-30001/ROADMAP.md`, area protection (two coexisting mods) in `proteccion.md`
-- `docs/03-GAELSIN-30002/` — GAELSIN survival world (port 30002)
+- `docs/03-67-30002/` — 67, Mineclonia survival, seed `apple` (port 30002) since 2026-12-17
+- `docs/03-GAELSIN-30002/` — GAELSIN (retired 2026-12-17), kept for history
 - `docs/04-CTF-30003/` — CTF, Capture The Flag de rubenwardy (port 30003), de vuelta desde 2026-11-15
 - `docs/04-PLANO-30003/` — Plano (retirado 2026-11-15), se conserva por la receta de mapgen flat
-- `docs/05-MINECLONIA-30004/` — Mineclonia supervivencia (port 30004) — antes planeado como `05-FUTBOL/`, redefinido 2026-08-01 a Mineclonia (fork de VoxeLibre).
+- `docs/05-PLANO-30004/` — Plano, Mineclonia flat creative (port 30004) since 2026-12-17
+- `docs/05-MINECLONIA-30004/` — Mineclonia supervivencia (retired 2026-12-17), kept for history
 
 ### Shared Configuration
 - `docs/00-SHARED/config/01-CONFIGURATION_HIERARCHY.md` — luanti-original.conf vs world.mt

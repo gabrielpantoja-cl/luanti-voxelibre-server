@@ -166,28 +166,28 @@ services:
       - luanti-network
 
   # =============================================
-  # GAELSIN - Mundo de supervivencia VoxeLibre
+  # 67 - Supervivencia Mineclonia (puerto 30002)
   # =============================================
-  # Mundo nuevo generado desde cero con seed=GAELSIN (mapgen v7). Supervivencia
-  # pura: PvP activo, mobs hostiles de noche, creepers bloqueados, sin proteccion
-  # de areas. NO clona ningun mundo. Setup/reset via scripts/setup-gaelsin-world.sh
-  # y scripts/reset-gaelsin.sh.
-  luanti-gaelsin:
+  # Desde 2026-12-17 reemplaza a GAELSIN (mundo archivado en el VPS como
+  # server/worlds/gaelsin_OLD-20261217). Juego Mineclonia (NO VoxeLibre),
+  # semilla "apple", mapgen v7, supervivencia sin PvP.
+  # Setup: scripts/setup-mineclonia-world.sh 67. Ver docs/03-67-30002/.
+  luanti-67:
     image: linuxserver/luanti:5.18.0-ls52
-    container_name: luanti-gaelsin-server
+    container_name: luanti-67-server
     restart: unless-stopped
     ports:
       - "30002:30000/udp"
     volumes:
-      - ./server/config/luanti-gaelsin.conf:/config/.minetest/main-config/minetest.conf
+      - ./server/config/luanti-67.conf:/config/.minetest/main-config/minetest.conf
       - ./server/mods:/config/.minetest/mods
-      - ./server/worlds/gaelsin:/config/.minetest/worlds/gaelsin
+      - ./server/worlds/67:/config/.minetest/worlds/67
       - ./server/games:/config/.minetest/games
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Santiago
-      - CLI_ARGS=--worldname gaelsin
+      - CLI_ARGS=--worldname 67 --gameid mineclonia
     healthcheck:
       test: ["CMD", "sh", "-c", "netstat -tulpn | grep :30000"]
       interval: 30s
@@ -199,18 +199,18 @@ services:
     networks:
       - luanti-network
 
-  # Discord notifier para GAELSIN
-  discord-notifier-gaelsin:
+  # Discord notifier para 67
+  discord-notifier-67:
     image: alpine:latest
-    container_name: luanti-discord-notifier-gaelsin
+    container_name: luanti-discord-notifier-67
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./scripts:/scripts:ro
     environment:
       - TZ=America/Santiago
-      - CONTAINER_NAME=luanti-gaelsin-server
-      - SERVER_LABEL=GAELSIN ⚔️
+      - CONTAINER_NAME=luanti-67-server
+      - SERVER_LABEL=67 🍎
       - SERVER_PORT=30002
       - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
     command: >
@@ -219,7 +219,7 @@ services:
         bash /scripts/discord-notifier.sh
       "
     depends_on:
-      - luanti-gaelsin
+      - luanti-67
     networks:
       - luanti-network
 
@@ -286,34 +286,32 @@ services:
       - luanti-network
 
   # =============================================
-  # MINECLONIA - Mundo creativo fiel a Minecraft
+  # PLANO - Mundo plano creativo Mineclonia (puerto 30004)
   # =============================================
-  # Quinto mundo: Mineclonia 0.123.0 (fork de VoxeLibre, NO es VoxeLibre).
-  # Game base descargado desde https://codeberg.org/mineclonia/mineclonia
-  # y commiteado a server/games/mineclonia/. Modo creativo puro, sin dano,
-  # sin mods custom de Wetlands, seed "apple".
-  # Mapeo: 30004 host -> 30000 container (mismo patron que GAELSIN/Plano).
-  # Ver docs/05-MINECLONIA-30004/index.md.
-  luanti-mineclonia:
+  # Desde 2026-12-17 reemplaza al mundo Mineclonia de supervivencia (world16,
+  # archivado en el VPS como server/worlds/mineclonia_OLD-20261217). Mundo
+  # totalmente plano para construir, creativo sin dano, sin aldeas.
+  # Receta de mapgen en server/config/luanti-plano.conf (se congela en
+  # map_meta.txt al crear el mundo). Setup: scripts/setup-mineclonia-world.sh plano.
+  # Ver docs/05-PLANO-30004/.
+  luanti-plano:
     image: linuxserver/luanti:5.18.0-ls52
-    container_name: luanti-mineclonia-server
+    container_name: luanti-plano-server
     restart: unless-stopped
     ports:
       - "30004:30000/udp"
     volumes:
-      - ./server/config/luanti-mineclonia.conf:/config/.minetest/main-config/minetest.conf
+      - ./server/config/luanti-plano.conf:/config/.minetest/main-config/minetest.conf
       - ./server/mods:/config/.minetest/mods
-      - ./server/worlds/mineclonia:/config/.minetest/worlds/mineclonia
+      - ./server/worlds/plano:/config/.minetest/worlds/plano
       - ./server/games:/config/.minetest/games
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Santiago
-      # --gameid explicito: Luanti 5.16 NO lee default_game del conf cuando
-      # el world.mt no existe aun. Tras el primer arranque exitoso, world.mt
-      # queda con gameid=mineclonia y se podria quitar, pero mantenerlo es
-      # idempotente y protege contra resets del world.
-      - CLI_ARGS=--worldname mineclonia --gameid mineclonia
+      # --gameid explicito: Luanti no lee default_game del conf cuando el
+      # world.mt no existe aun (y sin world.mt el server ignora el bind mount).
+      - CLI_ARGS=--worldname plano --gameid mineclonia
     healthcheck:
       test: ["CMD", "sh", "-c", "netstat -tulpn | grep :30000"]
       interval: 30s
@@ -325,18 +323,18 @@ services:
     networks:
       - luanti-network
 
-  # Discord notifier para Mineclonia
-  discord-notifier-mineclonia:
+  # Discord notifier para Plano
+  discord-notifier-plano:
     image: alpine:latest
-    container_name: luanti-discord-notifier-mineclonia
+    container_name: luanti-discord-notifier-plano
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./scripts:/scripts:ro
     environment:
       - TZ=America/Santiago
-      - CONTAINER_NAME=luanti-mineclonia-server
-      - SERVER_LABEL=Mineclonia 🎮
+      - CONTAINER_NAME=luanti-plano-server
+      - SERVER_LABEL=Plano 🟩
       - SERVER_PORT=30004
       - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
     command: >
@@ -345,7 +343,7 @@ services:
         bash /scripts/discord-notifier.sh
       "
     depends_on:
-      - luanti-mineclonia
+      - luanti-plano
     networks:
       - luanti-network
 

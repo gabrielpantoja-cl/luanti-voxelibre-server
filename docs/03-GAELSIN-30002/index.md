@@ -1,5 +1,7 @@
 # Proyecto GAELSIN — Mundo de supervivencia VoxeLibre
 
+> **RETIRADO 2026-12-17.** El puerto 30002 ahora sirve el mundo "67" (Mineclonia, semilla `apple`): ver `docs/03-67-30002/`. El mundo GAELSIN quedó archivado en el VPS como `server/worlds/gaelsin_OLD-20261217`, y su config (`luanti-gaelsin.conf`) sigue en el historial de git.
+
 Tercer mundo del servidor (puerto **30002**). Reemplaza al antiguo mundo **Infierno**
 (que era una copia destructible de Wetlands con CTF guns). GAELSIN es un **mundo nuevo
 generado desde cero** con la semilla `GAELSIN` y mapgen `v7`, en **modo supervivencia

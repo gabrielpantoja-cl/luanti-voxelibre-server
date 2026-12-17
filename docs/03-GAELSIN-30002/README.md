@@ -1,5 +1,7 @@
 # GAELSIN (Puerto 30002)
 
+> **RETIRADO 2026-12-17.** El puerto 30002 ahora sirve el mundo "67" (Mineclonia, semilla `apple`): ver `docs/03-67-30002/`. El mundo GAELSIN quedó archivado en el VPS como `server/worlds/gaelsin_OLD-20261217`, y su config (`luanti-gaelsin.conf`) sigue en el historial de git.
+
 Mundo survival puro con VoxeLibre, generado con seed `GAELSIN` y mapgen v7.
 
 | Aspecto | Valor |

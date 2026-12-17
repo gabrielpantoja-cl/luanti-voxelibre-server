@@ -106,9 +106,11 @@ server/worlds/valdivia/force_loaded.txt
 server/worlds/valdivia/ipban.txt
 server/worlds/valdivia/map_meta.txt
 
-# GAELSIN world data (generado desde seed, regenerable via reset-gaelsin.sh)
+# GAELSIN (retirado 2026-12-17) y 67 (30002, Mineclonia desde seed "apple")
 server/worlds/gaelsin/
 server/worlds/gaelsin_DESTROYED_*/
+server/worlds/*_OLD-*/
+server/worlds/67/
 
 # ==========================================
 # Documentación Privada

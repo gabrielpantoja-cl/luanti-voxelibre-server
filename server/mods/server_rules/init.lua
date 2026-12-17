@@ -272,7 +272,7 @@ minetest.register_chatcommand("discord", {
 -- Filtro por nombre del mundo (no por puerto): los tres containers usan
 -- port=30000 internamente y Docker mapea a 30001/30002 en el host, así
 -- que minetest.settings:get("port") sería idéntico en los tres.
--- minetest.get_worldpath() termina en world | valdivia | gaelsin | ctf, que
+-- minetest.get_worldpath() termina en original | valdivia | 67 | ctf | plano, que
 -- es lo que docker-compose monta y world_name pinea en cada .conf.
 --
 -- Cada lista rota: cada ANNOUNCEMENT_INTERVAL segundos se emite el
@@ -289,8 +289,8 @@ local ANNOUNCEMENTS = {
     world = {},
     -- Valdivia (puerto público 30001): anuncios desactivados (minimalismo).
     valdivia = {},
-    -- GAELSIN (puerto público 30002): sin anuncios desde 2026-06-27.
-    gaelsin = {},
+    -- 67 (puerto público 30002, ex GAELSIN): sin anuncios.
+    ["67"] = {},
 }
 
 local world_id = (minetest.get_worldpath() or ""):match("([^/]+)/?$") or "world"

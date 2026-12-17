@@ -14,9 +14,9 @@ See the per-world docs for what each world offers:
 |------|-------|-----------|------|-----|
 | 30000 | Wetlands | VoxeLibre | Hard survival, compassionate and plant-based | No |
 | 30001 | Valdivia | VoxeLibre + OSM | Exploration/survival | See world rules |
-| 30002 | GAELSIN | VoxeLibre | Survival | Yes |
+| 30002 | 67 | Mineclonia | Survival, seed `apple` | No |
 | 30003 | CTF | Capture The Flag (rubenwardy) | Team rounds, capture the enemy flag | Yes (team vs team) |
-| 30004 | Mineclonia | Mineclonia | Survival, damage on, PvP off | No |
+| 30004 | Plano | Mineclonia | Flat world, creative, building | No |
 
 World-specific content should be confirmed in the corresponding configuration under `server/config/` and in the documentation under `docs/`.
 
@@ -35,7 +35,7 @@ The main world (port 30000) is **hard survival** with no PvP. Its design is comp
 1. **Install Luanti** for [PC](https://www.luanti.org) or mobile ([Android](https://play.google.com/store/apps/details?id=net.minetest.minetest) / [iOS](https://apps.apple.com/app/minetest/id1190647064)).
 2. **Add our server:**
    - **Address:** `luanti.gabrielpantoja.cl`
-   - **Port:** `30000` (Wetlands), `30001` (Valdivia), `30002` (GAELSIN), `30003` (CTF), `30004` (Mineclonia)
+   - **Port:** `30000` (Wetlands), `30001` (Valdivia), `30002` (67), `30003` (CTF), `30004` (Plano)
 3. **That's it.** Jump in, explore, and create.
 
 ## What you can do here (in the Wetlands world, port 30000)
@@ -64,17 +64,17 @@ Main hard-survival world with a compassionate identity. The authoritative settin
 
 A real-world recreation of Valdivia, Chile, generated from OpenStreetMap data via the [Arnis](https://github.com/luanti-org/arnis) tool. Explore the city's streets, plazas, and rivers as voxels. **Vegan-friendly in spirit (exploración sin combate) pero no es plant-based — sigue siendo VoxeLibre estándar.**
 
-### GAELSIN — port `30002`
+### 67 — port `30002`
 
-Pure VoxeLibre survival world. No creative mode, no area protection, PvP on. Hostile mobs spawn at night (Creepers excluded). Generated from seed `GAELSIN` with mapgen v7. **NO plant-based — PvP y mobs hostiles forman parte del desafio.**
+[Mineclonia](https://codeberg.org/mineclonia/mineclonia) survival world generated from seed `apple` (mapgen v7): damage, hunger and hostile mobs at night, no PvP, no fire/TNT. Replaced the VoxeLibre world GAELSIN on 2026-12-17.
 
 ### CTF — port `30003`
 
 [Capture The Flag](https://github.com/MT-CTF/capturetheflag) by rubenwardy / MT-CTF — its own game, not VoxeLibre. Two teams, rotating maps, rounds start automatically. Came back on 2026-11-15, replacing the flat Mineclonia world "Plano" (which had itself replaced CTF on 2026-09-13).
 
-### Mineclonia — port `30004`
+### Plano — port `30004`
 
-[Mineclonia](https://codeberg.org/mineclonia/mineclonia) 0.123.0, a fork of VoxeLibre that targets a faithful Minecraft vanilla experience. Creative mode, no damage, no PvP, no custom mods — just the game base. Seed `mineclonia`. **NO plant-based — experiencia Minecraft vanilla fiel.**
+A perfectly flat Mineclonia world for building: endless grass, no trees, caves or villages. Creative mode, no damage, no mobs. Replaced the Mineclonia survival world on 2026-12-17.
 
 ## Known bugs
 

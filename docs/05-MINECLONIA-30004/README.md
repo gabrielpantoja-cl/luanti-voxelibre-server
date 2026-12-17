@@ -1,5 +1,7 @@
 # Mineclonia (Puerto 30004)
 
+> **RETIRADO 2026-12-17.** El puerto 30004 ahora sirve "Plano" (Mineclonia plano creativo): ver `docs/05-PLANO-30004/`. El mundo world16 quedó archivado en el VPS como `server/worlds/mineclonia_OLD-20261217`; su config pasó a ser la base de `luanti-67.conf` (ver historial de git de `luanti-mineclonia.conf`).
+
 Mundo **supervivencia** corriendo [Mineclonia 0.123.0](https://codeberg.org/mineclonia/mineclonia),
 fork de VoxeLibre enfocado en clonar Minecraft vanilla. **No usa VoxeLibre** — es un game
 independiente de Luanti.

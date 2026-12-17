@@ -25,7 +25,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HOST = "0.0.0.0"
 PORT = 8788
 DB_PATH = "/data/relay.sqlite3"
-ALLOWED_WORLDS = frozenset({"original", "valdivia", "gaelsin", "mineclonia"})
+# gaelsin y mineclonia se retiraron el 2026-12-17 (reemplazados por 67 y plano);
+# se conservan para que la reconstruccion de reply_queue no choque con filas viejas.
+ALLOWED_WORLDS = frozenset({"original", "valdivia", "gaelsin", "mineclonia", "67", "plano"})
 POLL_TIMEOUT = 25
 HTTP_TIMEOUT = POLL_TIMEOUT + 10
 HEALTH_STARTUP_GRACE = HTTP_TIMEOUT + 60
