@@ -12,18 +12,20 @@ cuyo mundo quedó archivado en el VPS como `server/worlds/gaelsin_OLD-20261217`.
 | Config | `server/config/luanti-67.conf` |
 | Juego | `server/games/mineclonia/` (compartido con Plano, 30004) |
 | Mundo | `server/worlds/67/` (gitignored, solo en el VPS) |
-| Mapgen | `v7`, `fixed_map_seed = apple` (congelados en `map_meta.txt` al crear el mundo) |
+| Mapgen | `singlenode` → `mcl_levelgen` (terreno estilo Minecraft), `fixed_map_seed = apple` (congelados en `map_meta.txt`) |
 | Modo | supervivencia normal: daño, hambre, mobs hostiles de noche, PvP, fuego y TNT activos |
 | Privilegios nuevos | `default_privs = interact,shout` (en Mineclonia `default_privs` sí funciona) |
 | Mods custom | `wetlands_mundos`, `wetlands_mineclonia_fixes`, `wetlands_contact` (`/gabo`), `valdivia_aviso_entrada`, `wetlands_rollback_flush` |
 | Rollback | activo: `/rollback_check`, `/rollback` (privilegio `rollback`); `./scripts/check-rollback.sh 67` en el VPS |
 
-## Por qué v7 y no `singlenode`
+## Por qué `singlenode`
 
-En Mineclonia, `mg_name = singlenode` activa `mcl_levelgen` (terreno calcado de Minecraft, en
-Lua, más pesado). El mundo `world16` que corrió en 30004 usaba `v7` y anduvo bien en el ARM del
-VPS, así que se repite. Para terreno Minecraft-fiel habría que recrear el mundo con
-`mg_name = singlenode` (los `mg_*` solo cuentan al crear el mundo).
+En Mineclonia, `mg_name = singlenode` activa `mcl_levelgen`, el generador en Lua que copia el
+terreno de Minecraft moderno (continentes, cuevas grandes, aldeas en sus lugares típicos). Es más
+pesado en CPU que `v7` (generador C++ de Luanti). El mundo se creó primero en `v7` y el mismo
+día se recreó en `singlenode` a pedido del admin; el de `v7` quedó en
+`server/worlds/67_OLD-v7-20261217`. Si el lag al explorar molesta, volver a `v7` exige recrear
+el mundo.
 
 ## Crear / recrear el mundo (en el VPS)
 

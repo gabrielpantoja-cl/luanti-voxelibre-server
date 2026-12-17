@@ -66,7 +66,7 @@ A real-world recreation of Valdivia, Chile, generated from OpenStreetMap data vi
 
 ### 67 — port `30002`
 
-[Mineclonia](https://codeberg.org/mineclonia/mineclonia) survival world generated from seed `apple` (mapgen v7): damage, hunger, hostile mobs at night, PvP, fire and TNT on. Replaced the VoxeLibre world GAELSIN on 2026-12-17.
+[Mineclonia](https://codeberg.org/mineclonia/mineclonia) survival world generated from seed `apple` (Mineclonia's own Minecraft-like terrain generator, `mcl_levelgen`): damage, hunger, hostile mobs at night, PvP, fire and TNT on. Replaced the VoxeLibre world GAELSIN on 2026-12-17.
 
 ### CTF — port `30003`
 
