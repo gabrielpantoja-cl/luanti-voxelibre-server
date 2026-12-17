@@ -15,7 +15,8 @@ cuyo mundo quedó archivado en el VPS como `server/worlds/gaelsin_OLD-20261217`.
 | Mapgen | `v7`, `fixed_map_seed = apple` (congelados en `map_meta.txt` al crear el mundo) |
 | Modo | supervivencia normal: daño, hambre, mobs hostiles de noche, PvP, fuego y TNT activos |
 | Privilegios nuevos | `default_privs = interact,shout` (en Mineclonia `default_privs` sí funciona) |
-| Mods custom | `wetlands_mundos`, `wetlands_mineclonia_fixes`, `wetlands_contact` (`/gabo`), `valdivia_aviso_entrada` |
+| Mods custom | `wetlands_mundos`, `wetlands_mineclonia_fixes`, `wetlands_contact` (`/gabo`), `valdivia_aviso_entrada`, `wetlands_rollback_flush` |
+| Rollback | activo: `/rollback_check`, `/rollback` (privilegio `rollback`); `./scripts/check-rollback.sh 67` en el VPS |
 
 ## Por qué v7 y no `singlenode`
 

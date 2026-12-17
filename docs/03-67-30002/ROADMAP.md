@@ -9,7 +9,6 @@
 
 ## 2. Decisiones pendientes
 - [ ] Fijar `static_spawnpoint` cuando exista zona de spawn.
-- [ ] ¿Activar `enable_rollback_recording` (+ `wetlands_rollback_flush`) como tenía GAELSIN contra robos de cofres?
 
 ## 3. Deuda técnica y limpieza
 - [ ] Decidir qué hacer con `server/worlds/gaelsin_OLD-20261217` en el VPS (archivado, 78 MB) y con los mods `wetlands_gaelsin_*` (ya no se cargan en ningún mundo).
@@ -20,4 +19,5 @@ _Sin pendientes._
 ## Hecho recientemente
 | Fecha | Qué |
 |---|---|
+| 2026-12-17 | Rollback activo (`enable_rollback_recording` + `wetlands_rollback_flush`, `debug_log_level = action`) para investigar robos. |
 | 2026-12-17 | 67 reemplaza a GAELSIN en el 30002 (Mineclonia, semilla `apple`, supervivencia). |
