@@ -1,3 +1,5 @@
+> **Obsoleto (2026-12-18):** los agentes actuales están en [AI_TOOLING.md](../operations/AI_TOOLING.md).
+
 # 🤖 Agentes Especializados de Claude para Wetlands
 
 Este directorio contiene agentes especializados de Claude diseñados para ayudar con diferentes aspectos del desarrollo y mantenimiento del servidor Wetlands.

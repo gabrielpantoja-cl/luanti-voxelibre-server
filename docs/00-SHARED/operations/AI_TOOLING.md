@@ -1,85 +1,65 @@
-# AI tooling
+# Herramientas de IA en este repositorio
 
-> Moved out of `AGENTS.md` on 2026-11-29 (context limit). `AGENTS.md` keeps a summary.
+Claude Code es el motor principal; opencode, de respaldo. Todo lo de `.claude/` está versionado
+(salvo `settings.local.json`).
 
+## Dónde vive cada cosa
 
-This section inventories the AI/agent configuration that lives alongside this repo.
-**Canonical location**: `.opencode/` for OpenCode-native files. **Back-compat for Claude Code**: `.claude/`.
-**Single source of truth for instruction text**: `AGENTS.md`, loaded automatically by OpenCode via `opencode.json` → `instructions`. Claude Code loads it via the `@AGENTS.md` import in `CLAUDE.md`.
+| Capa | Archivo | Cuándo se carga |
+|---|---|---|
+| Siempre | `AGENTS.md` (vía `CLAUDE.md`), menos de 200 líneas | Toda sesión |
+| Siempre, local | `AGENTS.local.md` (no versionado) | Toda sesión en ese equipo |
+| Por ruta | `.claude/rules/*.md` con `paths:` | Al leer o editar un archivo que calza |
+| Bajo demanda | `.claude/skills/<n>/SKILL.md` | Cuando calza la descripción, o con `/<n>` |
+| Contexto aislado | `.claude/agents/<n>.md` | Al delegar |
+| Determinista | `.claude/settings.json`, `.claude/hooks/` | Siempre |
+| Memoria de agente | `.claude/agent-memory/<agente>/` (versionada: el repo es público) | Al usar el agente |
 
-## Skills (on-demand)
+**Reglas:** `lua-style`, `voxelibre-compat`, `mod-structure`, `config-conf`, `mineclonia`,
+`valdivia`.
 
-Loaded with the OpenCode `skill` tool. Discoverable by description (frontmatter `description:` field).
+**Skills:** `deploy` y `activar-mod` (solo a pedido, con `/`), `check-server`, `new-mod`,
+`validar-mod`, `add-music`, `add-skin`.
 
-| Skill | Purpose |
-|-------|---------|
-| `lua-style` | Lua coding conventions for Wetlands mods (structure, naming, kid-friendly content rules) |
-| `mod-structure` | Required mod directory structure, `luanti-original.conf`/`world.mt` enable rules, texture pitfalls |
-| `voxelibre-compat` | Item name remappings, `mod.conf` gotchas, `mcl_mobs` quirks, entity migration patterns, `default_privs` trap |
-| `add-music` | Add a new music disc to `wetlands-music` (download from YouTube, convert to OGG, register) |
-| `add-skin` | Add or update player skins (64×32 PNG) and NPC villager textures (64×64 PNG) |
+**Agentes:** `lua-mod-expert`, `wetlands-npc-expert` (heredan el modelo), `vps-ops` y
+`landing-page` (`sonnet`, para cuidar cuota).
 
-## Agents
+## Hooks
 
-Defined in `.opencode/agents/` (OpenCode format). Invoke by name with `@<name>` from the chat, or by description matching. **`orchestrator` is the PRIMARY default agent** (set via `default_agent` in `opencode.json`); all other custom agents are `mode: subagent` and only invokable via `@<name>` or task delegation.
+Lanzados por `.claude/hooks/run.sh` (`python` en Windows, `python3` en Linux).
 
-| Agent | Mode | Purpose |
-|-------|------|---------|
-| `orchestrator` | **primary** | **Default agent** — coordinates Docker/VPS/deployment, delegates to specialists |
-| `lua-mod-expert` | subagent | Senior Lua / VoxeLibre mod development for educational, child-friendly content |
-| `wetlands-landing-page-developer` | subagent | Specialist for the `server/landing-page/` site (HTML/CSS/JS, child-friendly UX) |
-| `wetlands-mod-deployment` | subagent | Deployment, CI/CD, VPS operations, Docker Compose, zero-downtime deployments |
-| `wetlands-mod-testing` | subagent | Pre-commit testing, VoxeLibre compatibility checks, QA |
-| `wetlands-npc-expert` | subagent | The `wetlands_npcs` mod (FSM-based AI, dual movement, missions, gestures) |
+| Evento | Script | Efecto |
+|---|---|---|
+| Inicio de sesión | `inicio_sesion.py` | Hora de Chile, estado de Git (fetch de 5 s), aviso de junctions, regenera agentes de opencode |
+| Editar `.lua` | `luac_check.py` | Devuelve errores de sintaxis |
+| Editar `.conf` o `world.mt` | `conf_check.py` | Comentarios inline y `default_privs` |
+| `git commit` | `guardia_commit.py` | Deniega secretos, `.env`, `*.sqlite`, datos de mundos, tokens, IPs públicas y rutas privadas |
+| Comandos `ssh` | `guardia_vps.py` | Deniega `chown` peligroso, `reset --hard`, `clean -f`, `rm -rf`; confirma `sqlite3` sin `compose stop` |
 
-Use `@build` for git operations (commit/push/super-commit) and `@plan` for pure planning sessions.
+Probar: `echo '<json>' | bash .claude/hooks/run.sh <script.py>`. Los guardias miran texto: son
+una red de seguridad, no un sandbox.
 
-**Equivalents in `.claude/agents/`** (legacy Claude Code location, deprecated but still discovered) keep working for Claude Code sessions. Per the project plan, `.claude/{agents,commands,skills}` are replaced by OS-detected shims that resolve to the canonical `.opencode/` content.
+## MCP
 
-## Fresh-clone setup
+`.mcp.json` (formato Claude Code): `context7` y `playwright`, sin credenciales. El de
+playwright usa `cmd /c npx` (Windows); en Linux agregarlo con
+`claude mcp add --scope local playwright -- npx -y @playwright/mcp@latest`. Los servidores con
+credenciales van en scope local (`MCP_SERVERS.md`). opencode declara los suyos en
+`opencode.json`.
 
-After `git clone`, the canonical `.opencode/` tree is committed and works immediately. To make `.claude/{agents,commands,skills}/` symlinks/junctions pointing at `.opencode/` (single source of truth, no duplication):
+## opencode
 
-```bash
-./scripts/setup-ai-shims.sh         # Linux/macOS
-```
+Lee `.claude/skills` por sí mismo, pero no los agentes (descarta los que traen `tools` o
+`color`). `.opencode/agents/` es una copia generada y gitignored:
+`python scripts/opencode_agents.py`.
 
-```powershell
-powershell -File .\scripts\setup-ai-shims.ps1   # Windows
-```
+## Cómo agregar algo
 
-Both scripts are idempotent (safe to re-run), back up the original directories to `.claude/<dir>.bak-<timestamp>` before replacement, and print a rollback command per shim. Run with `--dry-run` / `-DryRun` first if you're cautious.
-
-If you skip the shim setup, both CLIs still work — `.opencode/` is canonical and `.claude/` is a tracked copy of the same content (trimmed of Claude-Code-only frontmatter). The shim just avoids the duplication.
-
-## Commands
-
-Slash-commands in `.opencode/commands/`. Invoke as `/<name> [arguments]`. Body uses `$ARGUMENTS` / `$1`/`$2`/`$3`.
-
-| Command | Purpose |
-|---------|---------|
-| `check-server` | Check VPS container status, recent log errors, mod loads, disk, players |
-| `deploy` | Pre-flight checks → push → VPS pull → restart → verify (covers the half-applied-pull pitfall) |
-| `new-mod` | Scaffold a new mod or adopt a third-party one, including the world.mt step on the VPS |
-
-## Models and data residency
-
-- **Primary model**: `openai/gpt-5.6-luna` via ChatGPT Plus/Pro OAuth.
-- **Pricing tier**: ChatGPT Plus subscription. No fallback configured, single-model by design.
-- **Provider whitelist**: `enabled_providers: ["openai"]` in `opencode.json` keeps the model picker clean.
-- **Data sensitivity tier for this repo**: **Tier D — code & tooling**. Public code, configs, docs. No PII in the repo. Tier A or Tier B data must not be pasted into chat sessions without explicit per-token review (none of those tiers exist in this repo today, but the rule stands in case more sensitive content lands here later).
-- **`.env`**: read access is denied by default in `opencode.json`; per-machine secrets live in `.env.local` (gitignored) and `.claude/settings.local.json` (gitignored). Their `AGENTS.local.md` mirror is also gitignored.
-
-## MCP servers
-
-Defined in `.mcp.json` at the project root (committed):
-- `context7` — upstream/up-to-date library docs lookup (no creds).
-- `playwright` — local browser automation (no creds; configured via `npx @playwright/mcp`).
-
-Credentialed servers (`github`, `google-analytics`) intentionally stay in local scope per `docs/00-SHARED/operations/MCP_SERVERS.md` — do not commit secrets.
-
-## When you change AI tooling
-
-1. Prefer the canonical `.opencode/` paths.
-2. Drop Claude-Code-only frontmatter (`model:` alias, `allowed-tools:`, `disable-model-invocation:`, `globs:`, `argument-hint:`) — OpenCode ignores them but clutter hurts maintainability.
-3. Update this section so the inventory stays truthful.
+- **Regla:** `.claude/rules/<nombre>.md` con `paths:`; corta, remite a `docs/`.
+- **Skill:** `.claude/skills/<nombre>/SKILL.md`, menos de 500 líneas; `name`, `description`
+  (entre comillas si lleva `:`), `argument-hint`, `disable-model-invocation: true` si tiene
+  efectos externos (así no se puede precargar en un agente).
+- **Agente:** `.claude/agents/<nombre>.md` con `name`, `description`, `tools` mínimas; luego
+  correr `opencode_agents.py`.
+- **Hook o permiso:** `.claude/settings.json`; probar un caso que bloquea y otro que pasa. No
+  juntar reglas de un solo uso en `settings.local.json`.

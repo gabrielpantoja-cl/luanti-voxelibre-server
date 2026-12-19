@@ -1,6 +1,11 @@
 # MCP Servers - Configuracion para Claude Code
 
-**Ultima actualizacion**: 2026-02-11
+**Ultima actualizacion**: 2026-12-18
+
+> **Desde dic-2026** `context7` y `playwright` vienen declarados en `.mcp.json` (versionado) y
+> habilitados en `.claude/settings.json`: no hay que agregarlos a mano en Windows. En Linux
+> (VPS), `cmd /c` no corre: usar `claude mcp add --scope local playwright -- npx -y
+> @playwright/mcp@latest`. Lo que sigue aplica a los servidores con credenciales.
 
 ## Resumen
 

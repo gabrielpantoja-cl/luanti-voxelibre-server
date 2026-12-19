@@ -39,7 +39,7 @@ cropping:
 - **Fallback, if that output looks wrong**: drive
   <https://godly.github.io/minetest-skin-converter/> via the `playwright`
   MCP server (Copy Cape / Jacket / Trouser / Sleeve, with per-region alpha).
-  Step-by-step in the [`add-skin` skill](../../../.opencode/skills/add-skin/SKILL.md).
+  Step-by-step in the [`add-skin` skill](../../../.claude/skills/add-skin/reference.md).
 - **Never** `img.crop((0, 0, 64, 32))` by hand. It is only correct when the
   bottom 32 rows are fully transparent, and the converter already tells you
   when that's the case.
