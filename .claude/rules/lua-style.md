@@ -1,23 +1,15 @@
 ---
-description: Lua coding conventions for Wetlands mods
-globs: server/mods/**/*.lua
+paths:
+  - "server/mods/**/*.lua"
 ---
 
-# Lua Style for Wetlands Mods
+# Estilo Lua de los mods
 
-## Structure
-- Start with `local modname = minetest.get_current_modname()`
-- End with `minetest.log("action", "[" .. modname .. "] Loaded successfully")`
-- Use local variables wherever possible
-
-## Naming
-- Mod directories: `snake_case` (e.g., `wetlands_npcs`)
-- Functions: `snake_case`
-- Constants: `UPPER_SNAKE_CASE`
-- Prefix mod-specific globals with mod name
-
-## Content Guidelines
-- All content appropriate for children 7+
-- No violence, no explicit content
-- Spanish language for user-facing text
-- Promote compassion, education, creativity
+- Empezar con `local modname = minetest.get_current_modname()`; variables `local`.
+- Cerrar con un log de carga a nivel `"warning"` (con `"action"` no aparece en `docker logs`,
+  porque los mundos corren con `debug_log_level = warning`).
+- Directorios y funciones en `snake_case`, constantes en `UPPER_SNAKE_CASE`, globales con el
+  prefijo del mod.
+- Contenido para niños de 7+: sin violencia ni nada explícito; textos al jugador en español
+  (excepción: `wetlands_contact`, en inglés con `locale/*.es.tr`).
+- Validar sintaxis con `luac -p` (local es 5.5, Luanti usa LuaJIT/5.1: no valida APIs).

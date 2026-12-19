@@ -1,6 +1,7 @@
 ---
 name: add-music
-description: Add a new music disc to the wetlands-music mod. Use when adding songs, music tracks, or audio to the Luanti server jukebox system.
+description: "Add a new music disc to the wetlands-music mod. Use when adding songs or audio to the jukebox, e.g. \"agrega esta canción\" or \"pon este disco en el server\"."
+argument-hint: "[youtube-url | audio file]"
 ---
 
 # Add Music Disc to Wetlands
@@ -80,7 +81,7 @@ Before finishing, verify:
 
 ### 8. Provide Commit Message
 
-Suggest a commit message (user commits manually per CLAUDE.md):
+Suggest a commit message (commit only when asked):
 ```
 feat(music): Add '[Track Name]' by [Artist]
 

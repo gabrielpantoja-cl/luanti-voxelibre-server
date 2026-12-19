@@ -1,25 +1,18 @@
 ---
-description: Required mod directory structure and configuration for Wetlands server
-globs: server/mods/**/mod.conf, server/mods/**/init.lua
+paths:
+  - "server/mods/**/mod.conf"
+  - "server/config/*.conf"
 ---
 
-# Mod Structure Rules
+# Estructura de mods
 
-## Required Files
-Every mod in `server/mods/<name>/` must have:
-1. `mod.conf` — with `name`, `description`, `optional_depends`
-2. `init.lua` — main entry point
-
-## Enabling a Mod
-1. Add `load_mod_<name> = true` to `server/config/luanti-original.conf` (this repo, git tracked)
-2. Add `load_mod_<name> = true` to `world.mt` on VPS (both host + container files)
-3. Restart server
-
-## Disabling a Mod
-Set `load_mod_<name> = false` in BOTH `luanti-<world>.conf` and the world's `world.mt` on the VPS — an explicit `world.mt` line wins over the `.conf`, and the `.conf` alone can't enable a mod either. See AGENTS.md → Configuration Hierarchy.
-
-## Texture Rules
-- NEVER name textures with VoxeLibre base names (e.g., `mobs_mc_villager_farmer.png`)
-- Use unique prefixes: `wetlands_npc_*.png`, `wetlands_music_*.png`
-- NEVER modify `docker-compose.yml` volume mappings for mods (causes texture ID conflicts)
-- Player skins: 64x32 PNG. Villager textures: 64x64 PNG. These are NOT interchangeable.
+- Cada mod en `server/mods/<nombre>/` tiene `mod.conf` (`name`, `description`,
+  `optional_depends`) e `init.lua`.
+- Activar o desactivar exige `.conf` (git) **y** `world.mt` en el VPS (skill `activar-mod`).
+- Texturas con prefijo propio (`wetlands_npc_*.png`); nunca nombres base de VoxeLibre.
+- No tocar los volúmenes de mods en `docker-compose.yml` (reordena IDs de textura y corrompe
+  chunks existentes).
+- No instalar mods con texturas pesadas (motorboat, biofuel, mobkit) sin probar en local.
+- Skin de jugador 64×32, villager 64×64: no son intercambiables. Nunca
+  `mobs_mc_zombie.b3d` para humanoides. Skins 64×64 descargadas: `scripts/convert-skin.py`,
+  nunca `crop`. Detalle: `docs/00-SHARED/mods/TEXTURES_AND_SKINS.md`.
