@@ -1,17 +1,12 @@
 {
-  "mcp": {
+  "mcpServers": {
     "context7": {
-      "type": "remote",
-      "url": "https://mcp.context7.com/mcp",
-      "enabled": true,
-      "timeout": 10000
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
     },
     "playwright": {
-      "type": "local",
-      "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest"],
-      "enabled": true,
-      "timeout": 10000
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@playwright/mcp@latest", "--output-dir", ".playwright-mcp"]
     }
   }
 }
