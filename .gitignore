@@ -59,7 +59,10 @@ debug.txt
 # AI agent local overrides (personal, not shared — secrets live here)
 .claude/settings.local.json
 .claude/*.lock
-.claude/*.bak-*        # backups created by scripts/setup-ai-shims.{sh,ps1} before junction replacement
+.claude/*.bak-*
+.claude/agent-memory-local/
+# Copia generada por scripts/opencode_agents.py desde .claude/agents (no editar a mano)
+.opencode/agents/
 CLAUDE.local.md
 AGENTS.local.md
 
