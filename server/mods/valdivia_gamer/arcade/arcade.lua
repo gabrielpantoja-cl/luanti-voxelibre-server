@@ -176,7 +176,8 @@ local function add_text(player, y, color, size)
         text      = "",
         number    = color,
         style     = 5,   -- 1 negrita + 4 monoespaciada (look retro)
-        size      = { x = size or 1 },
+        -- Luanti 5.18 exige vectores completos (sin y = AsyncErr, se cae el server)
+        size      = { x = size or 1, y = 0 },
         z_index   = Z_TEXT,
     })
 end

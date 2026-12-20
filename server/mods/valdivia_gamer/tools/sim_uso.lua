@@ -127,7 +127,17 @@ local function new_player(name, pf)
     function p:get_player_name() return self.name end
     function p:is_player() return true end
     function p:get_player_control() return self.ctrl end
-    function p:hud_add(d) self.n = self.n + 1; self.huds[self.n] = copy(d); return self.n end
+    function p:hud_add(d)
+        -- Luanti 5.18 rechaza vectores incompletos con AsyncErr (tumba el server)
+        for _, k in ipairs({ "position", "offset", "scale", "alignment", "size" }) do
+            local v = d[k]
+            if v ~= nil then
+                assert(type(v) == "table" and type(v.x) == "number" and type(v.y) == "number",
+                    "hud_add: vector incompleto en '" .. k .. "'")
+            end
+        end
+        self.n = self.n + 1; self.huds[self.n] = copy(d); return self.n
+    end
     function p:hud_change(id, k, v) assert(self.huds[id], "hud_change sobre id inexistente"); self.huds[id][k] = v end
     function p:hud_remove(id) self.huds[id] = nil end
     function p:get_physics_override() return copy(self.phys) end
