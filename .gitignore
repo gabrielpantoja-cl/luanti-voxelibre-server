@@ -176,3 +176,6 @@ server/mods/valdivia_discoteca/sounds/discoteca_billie_jean.ogg
 
 # Mapa de cabinas con coordenadas reales: vive en el repo privado, no aqui
 docs/02-VALDIVIA-30001/cabinas-valdivia.km[lz]
+
+# Volcados de Git Bash al caerse (Windows)
+*.stackdump
