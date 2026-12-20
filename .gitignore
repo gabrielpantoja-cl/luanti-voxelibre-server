@@ -43,6 +43,10 @@ server/worlds/*/ipban.txt
 server/worlds/*/mod_storage.sqlite
 server/backups/*
 server/config/ban.txt
+# Override privado por mundo (host, admins) y config efectiva generada por
+# scripts/build-conf.sh: viven solo en el VPS, nunca en el repo publico.
+server/config/private/
+server/config/generated/
 
 # Backups de archivos — nunca a produccion
 *.bak

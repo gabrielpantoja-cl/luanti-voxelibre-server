@@ -39,7 +39,8 @@ services:
       - "30000:30000/udp"
     volumes:
       # El server lee --config main-config/minetest.conf (ver init-luanti-config/run del image)
-      - ./server/config/luanti-original.conf:/config/.minetest/main-config/minetest.conf
+      # Generado por scripts/build-conf.sh (conf versionado + override privado).
+      - ./server/config/generated/luanti-original.conf:/config/.minetest/main-config/minetest.conf
       - ./server/mods:/config/.minetest/mods
       - ./server/worlds:/config/.minetest/worlds
       - ./server/games:/config/.minetest/games
@@ -151,7 +152,8 @@ services:
       - ./server/container-overrides/svc-luanti/run:/etc/s6-overlay/s6-rc.d/svc-luanti/run:ro
       # IMPORTANTE: el server lee --config main-config/minetest.conf (ver init-luanti-config/run
       # del image linuxserver). Montar en /config/.minetest/minetest.conf NO se lee. Por eso va aquí.
-      - ./server/config/luanti-valdivia.conf:/config/.minetest/main-config/minetest.conf
+      # Generado por scripts/build-conf.sh (conf versionado + override privado).
+      - ./server/config/generated/luanti-valdivia.conf:/config/.minetest/main-config/minetest.conf
       - ./server/mods:/config/.minetest/mods
       - ./server/worlds/valdivia:/config/.minetest/worlds/valdivia
       - ./server/games:/config/.minetest/games
@@ -179,7 +181,8 @@ services:
     ports:
       - "30002:30000/udp"
     volumes:
-      - ./server/config/luanti-67.conf:/config/.minetest/main-config/minetest.conf
+      # Generado por scripts/build-conf.sh (conf versionado + override privado).
+      - ./server/config/generated/luanti-67.conf:/config/.minetest/main-config/minetest.conf
       - ./server/mods:/config/.minetest/mods
       - ./server/worlds/67:/config/.minetest/worlds/67
       - ./server/games:/config/.minetest/games
@@ -241,7 +244,8 @@ services:
     ports:
       - "30003:30000/udp"
     volumes:
-      - ./server/config/luanti-ctf.conf:/config/.minetest/main-config/minetest.conf
+      # Generado por scripts/build-conf.sh (conf versionado + override privado).
+      - ./server/config/generated/luanti-ctf.conf:/config/.minetest/main-config/minetest.conf
       - ./server/mods:/config/.minetest/mods
       - ./server/worlds/ctf:/config/.minetest/worlds/ctf
       - ./server/games:/config/.minetest/games
@@ -301,7 +305,8 @@ services:
     ports:
       - "30004:30000/udp"
     volumes:
-      - ./server/config/luanti-plano.conf:/config/.minetest/main-config/minetest.conf
+      # Generado por scripts/build-conf.sh (conf versionado + override privado).
+      - ./server/config/generated/luanti-plano.conf:/config/.minetest/main-config/minetest.conf
       - ./server/mods:/config/.minetest/mods
       - ./server/worlds/plano:/config/.minetest/worlds/plano
       - ./server/games:/config/.minetest/games

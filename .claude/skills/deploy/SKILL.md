@@ -54,7 +54,19 @@ falla o queda a medias: `docs/00-SHARED/operations/VPS_GIT_PULL.md`. Nunca
 Si el deploy agrega un mod, leer `.claude/skills/activar-mod/SKILL.md` y seguirla antes de
 reiniciar.
 
-## 5. Reiniciar y verificar
+## 5. Generar la config y reiniciar
+
+Los contenedores montan `server/config/generated/luanti-<mundo>.conf`, no el `.conf`
+versionado. Regenerarlo **siempre** antes de reiniciar (si falta, Docker crea un directorio en
+esa ruta y el mundo no arranca):
+
+```bash
+ssh <VPS_USER>@<VPS_IP> "cd $REPO && scripts/build-conf.sh <mundo>"
+```
+
+El override privado (`server/config/private/<mundo>.conf`) existe solo en el VPS; nunca se
+copia al repo. Si cambió un volumen en `docker-compose.yml`, usar `docker compose up -d
+<servicio>` (recrea el contenedor) en vez de `restart`.
 
 ```bash
 ssh <VPS_USER>@<VPS_IP> "cd $REPO && docker compose restart <servicio>"

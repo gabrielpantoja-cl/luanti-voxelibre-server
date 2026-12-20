@@ -26,6 +26,9 @@ if [ ! -f "server/config/luanti.conf" ]; then
     echo "⚠️  Advertencia: No se encuentra luanti.conf"
 fi
 
+# Config efectiva de cada mundo (conf versionado + override privado)
+./scripts/build-conf.sh || exit 1
+
 # Levantar servicios
 echo "🚀 Levantando servicios con Docker Compose..."
 docker-compose up -d
@@ -44,7 +47,7 @@ echo ""
 echo "🌱 ========================================"
 echo "🌱 ¡VEGAN WETLANDS ESTÁ LISTO!"
 echo "🌱 ========================================"
-echo "🌍 Servidor: luanti.gabrielpantoja.cl:30000"
+echo "🌍 Servidor: <SERVER_HOST>:30000"
 echo "🎮 Modo: Creativo, sin violencia animal"
 echo "👥 Máximo jugadores: 20"
 echo "🔧 Gestión: docker-compose {up,down,logs,restart}"
