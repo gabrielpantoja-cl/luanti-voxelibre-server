@@ -76,7 +76,15 @@ for world in $worlds; do
 
     # cat > destino conserva el inodo: un bind mount de archivo ya montado
     # ve el contenido nuevo (igual hace falta reiniciar el mundo).
-    cat "$tmp" > "$out"
+    # Al arrancar, el contenedor hace `lsiown -R abc:abc /config` y el archivo
+    # montado queda de UID 1000 (opc en el VPS): si no se puede escribir, se
+    # escribe con sudo tee (mismo inodo, mismo dueno).
+    if [ ! -e "$out" ] || [ -w "$out" ]; then
+        cat "$tmp" > "$out"
+        chmod 644 "$out"
+    else
+        sudo tee "$out" < "$tmp" > /dev/null
+        sudo chmod 644 "$out"
+    fi
     rm -f "$tmp"
-    chmod 644 "$out"
 done
