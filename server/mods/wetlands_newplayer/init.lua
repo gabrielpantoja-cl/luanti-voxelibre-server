@@ -2,7 +2,7 @@
 -- VoxeLibre ignora default_privs de minetest.conf, asi que los otorgamos via mod
 --
 -- Supervivencia dura (2026-07-31): jugadores nuevos reciben solo lo basico
--- (interact, shout, teleport). El admin "gabo" recibe todos los privilegios.
+-- (interact, shout, teleport). Los admins (setting wetlands_admins) reciben todos los privilegios.
 --
 -- Ademas (2026-07-24): bienvenida plant-based en CADA join + comando /veganinfo
 -- para que los jugadores vean que mods veganos estan activos.
@@ -26,10 +26,28 @@ local function admin_privs()
 	return privs
 end
 
+-- Admins con todos los privilegios: setting `wetlands_admins` (lista separada
+-- por comas, default "gabo"). En produccion lo amplia el override privado de
+-- cada mundo (server/config/private/, ver scripts/build-conf.sh); los nombres
+-- de admin fuera de "gabo" nunca se escriben en el repo.
+local function load_admin_names()
+	local raw = minetest.settings:get("wetlands_admins") or ""
+	local set, count = {}, 0
+	for _, n in ipairs(raw:split(",")) do
+		n = n:trim()
+		if n ~= "" and not set[n] then
+			set[n] = true
+			count = count + 1
+		end
+	end
+	if count == 0 then
+		set.gabo, count = true, 1
+	end
+	return set, count
+end
+
 -- Jugadores que reciben todos los privilegios al unirse.
-local ADMIN_NAMES = {
-	["gabo"] = true,
-}
+local ADMIN_NAMES, ADMIN_COUNT = load_admin_names()
 
 -- Jugadores en modo creativo (inventario con todos los items, vuelo,
 -- velocidad y noclip) sin ser admin.
@@ -165,5 +183,5 @@ minetest.register_chatcommand("veganinfo", {
 })
 
 minetest.log("action", "[" .. modname .. "] Mod cargado - privilegios nuevos jugadores: interact, shout, teleport")
-minetest.log("action", "[" .. modname .. "] Admin recibe todos los privilegios registrados en cada join")
+minetest.log("warning", "[" .. modname .. "] Admins con todos los privilegios: " .. ADMIN_COUNT)
 minetest.log("action", "[" .. modname .. "] Mensaje plant-based + comando /veganinfo activos")

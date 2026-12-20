@@ -1,11 +1,31 @@
 local modname = minetest.get_current_modname()
 
--- El unico jugador que puede volar / tiene todos los privilegios.
-local ADMIN = "gabo"
+-- Admins con todos los privilegios: setting `wetlands_admins` (lista separada
+-- por comas, default "gabo"). En produccion lo amplia el override privado de
+-- cada mundo (server/config/private/, ver scripts/build-conf.sh); los nombres
+-- de admin fuera de "gabo" nunca se escriben en el repo.
+local function load_admin_names()
+	local raw = minetest.settings:get("wetlands_admins") or ""
+	local set, count = {}, 0
+	for _, n in ipairs(raw:split(",")) do
+		n = n:trim()
+		if n ~= "" and not set[n] then
+			set[n] = true
+			count = count + 1
+		end
+	end
+	if count == 0 then
+		set.gabo, count = true, 1
+	end
+	return set, count
+end
+
+-- Los unicos jugadores que pueden volar / tienen todos los privilegios.
+local ADMIN_NAMES, ADMIN_COUNT = load_admin_names()
 
 -- Set de privilegios para TODOS los jugadores no-admin en Valdivia.
 -- Sin fly, sin noclip, sin give. Con fast. Sin creative (supervivencia).
--- El privilege 'creative' solo se concede al admin 'gabo'.
+-- El privilege 'creative' solo se concede a los admins (wetlands_admins).
 local PRIVS = {
 	interact  = true,
 	shout     = true,
@@ -55,7 +75,7 @@ local function enforce_state(name)
 	if not meta_player then return end
 	local meta = meta_player:get_meta()
 
-	if name == ADMIN then
+	if ADMIN_NAMES[name] then
 		-- Admin: inventario creativo + fly gestionado manualmente.
 		meta:set_string("gamemode", "creative")
 		meta:set_int("mcl_privs:fly_changed", 1)
@@ -104,4 +124,4 @@ minetest.register_on_joinplayer(function(player)
 	end)
 end)
 
-minetest.log("action", "[" .. modname .. "] Loaded successfully")
+minetest.log("warning", "[" .. modname .. "] Loaded successfully - admins: " .. ADMIN_COUNT)

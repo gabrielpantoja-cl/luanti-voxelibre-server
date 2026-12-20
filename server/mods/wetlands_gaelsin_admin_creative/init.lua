@@ -4,16 +4,32 @@
 -- sin tocar al resto (que mantiene los privilegios de supervivencia del mod
 -- `wetlands_gaelsin_newplayer`).
 --
--- Por defecto solo `gabo` recibe el tratamiento. Para añadir otros admins,
--- ampliar `ADMIN_NAMES` (consistente con el resto del servidor).
+-- La lista de admins sale del setting `wetlands_admins` (default "gabo"),
+-- igual que wetlands_newplayer y valdivia_newplayer.
 
 local modname = minetest.get_current_modname()
 
--- Lista de jugadores que reciben inventario creativo + privilegios admin.
--- Mantener sincronizado con `admin_name` en server/config/luanti-gaelsin.conf.
-local ADMIN_NAMES = {
-	gabo = true,
-}
+-- Admins con todos los privilegios: setting `wetlands_admins` (lista separada
+-- por comas, default "gabo"). En produccion lo amplia el override privado de
+-- cada mundo (server/config/private/, ver scripts/build-conf.sh); los nombres
+-- de admin fuera de "gabo" nunca se escriben en el repo.
+local function load_admin_names()
+	local raw = minetest.settings:get("wetlands_admins") or ""
+	local set, count = {}, 0
+	for _, n in ipairs(raw:split(",")) do
+		n = n:trim()
+		if n ~= "" and not set[n] then
+			set[n] = true
+			count = count + 1
+		end
+	end
+	if count == 0 then
+		set.gabo, count = true, 1
+	end
+	return set, count
+end
+
+local ADMIN_NAMES, ADMIN_COUNT = load_admin_names()
 
 -- Privilegios que `name = gabo` debe tener para usar el mundo como admin.
 -- Es un superconjunto de `admin_privs` en luanti-gaelsin.conf (incluye
@@ -90,8 +106,4 @@ minetest.register_on_mods_loaded(function()
 	end
 end)
 
-minetest.log("action", "[" .. modname .. "] Loaded successfully - admin whitelist: " .. table.concat((function()
-	local t = {}
-	for n in pairs(ADMIN_NAMES) do t[#t + 1] = n end
-	return t
-end)(), ", "))
+minetest.log("warning", "[" .. modname .. "] Loaded successfully - admins: " .. ADMIN_COUNT)
