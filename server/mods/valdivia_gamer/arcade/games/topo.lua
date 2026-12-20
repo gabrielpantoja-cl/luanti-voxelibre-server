@@ -40,7 +40,7 @@ local function board_formspec(s, msg)
     local rx = 7.4
     local fs = {
         arcade.fs_head(12.4, 7.4, "#0d001a"),
-        "style_type[label;font=bold;font_size=*1.3]",
+        "style_type[label;font=bold;font_size=*1.1]",
         "label[" .. rx .. ",0.6;ATRAPA AL TOPO]",
         "style_type[label;font=normal;font_size=*1.2]",
         "label[" .. rx .. ",1.3;Puntos: " .. s.score .. "]",
@@ -63,7 +63,7 @@ local function board_formspec(s, msg)
             tex .. ";t" .. i .. ";]"
     end
     fs[#fs + 1] = arcade.fs_text(rx - 0.1, 3.0, 4.8, 1.6, msg or "El dorado vale 3 puntos!")
-    fs[#fs + 1] = arcade.fs_nav(rx, 6.3, 4.6, 0.8)
+    fs[#fs + 1] = arcade.fs_nav(rx, 6.25, 4.6)
     return table.concat(fs)
 end
 
@@ -79,8 +79,8 @@ local function final_formspec(s)
         "label[0.6,1.6;Puntos: " .. s.score .. "]" ..
         "style_type[label;font_size=*1]" ..
         arcade.fs_text(0.5, 2.0, 8, 1.8, msg .. "\n" .. arcade.record_text(s)) ..
-        "button[0.6,4.0;7.8,0.9;new;Otra vez]" ..
-        arcade.fs_nav(0.6, 5.1, 7.8, 0.8)
+        "button[0.6,3.95;7.8,1;new;Otra vez]" ..
+        arcade.fs_nav(0.6, 5.05, 7.8)
 end
 
 local function reset(s)

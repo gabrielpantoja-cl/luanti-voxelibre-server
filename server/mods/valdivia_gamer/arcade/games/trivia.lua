@@ -123,11 +123,11 @@ local function question_formspec(s)
         "style_type[label;font=bold;font_size=*1.2]",
         "label[0.6,0.55;TRIVIA DE VALDIVIA]",
         "style_type[label;font=normal;font_size=*1]",
-        "label[0.6,1.1;Pregunta " .. s.qi .. " de " .. #s.qs ..
-            "    Correctas: " .. s.correct .. "    Puntos: " .. s.score .. "]",
+        "label[0.6,1.1;Pregunta " .. s.qi .. "/" .. #s.qs ..
+            "   Correctas " .. s.correct .. "   Puntos " .. s.score .. "]",
         "style_type[textarea;font=bold;font_size=*1.15]",
         arcade.fs_text(0.5, 1.45, 11.6, 1.4, q.q),
-        "style_type[button;font_size=*1.1]",
+        "style_type[button;font_size=*1]",
     }
     for i, opt in ipairs(q.o) do
         local x = 0.6 + ((i - 1) % 2) * 5.8
@@ -135,8 +135,7 @@ local function question_formspec(s)
         fs[#fs + 1] = "button[" .. x .. "," .. y .. ";5.6,1.15;a" .. i .. ";" ..
             minetest.formspec_escape(opt) .. "]"
     end
-    fs[#fs + 1] = "style_type[button;font_size=*1]"
-    fs[#fs + 1] = arcade.fs_nav(3.3, 6.2, 6, 0.85)
+    fs[#fs + 1] = arcade.fs_nav(3.3, 6.15, 6)
     return table.concat(fs)
 end
 
@@ -144,7 +143,7 @@ local function feedback_formspec(s, ok, explanation)
     local header = ok and "CORRECTO!" or "INCORRECTO"
     local color  = ok and "#55dd77" or "#ee7755"
     local last   = s.qi > #s.qs
-    return arcade.fs_head(11, 6.2, "#001a32") ..
+    return arcade.fs_head(11, 6.8, "#001a32") ..
         "style_type[label;font=bold;font_size=*1.3]" ..
         "label[0.6,0.8;" .. header .. "]" ..
         "style_type[label;font=normal;font_size=*1]" ..
@@ -154,7 +153,7 @@ local function feedback_formspec(s, ok, explanation)
         "style_type[button;font_size=*1.2]" ..
         "button[3.3,4.2;4.4,1.1;next;" .. (last and "Resultado" or "Siguiente") .. "]" ..
         "style_type[button;font_size=*1]" ..
-        arcade.fs_nav(3.3, 5.45, 4.4, 0.6)
+        arcade.fs_nav(3.3, 5.5, 4.4)
 end
 
 local function final_formspec(s)
@@ -172,8 +171,8 @@ local function final_formspec(s)
             " (" .. pct .. "%)]" ..
         "label[0.6,2.1;Puntos: " .. s.score .. "]" ..
         arcade.fs_text(0.5, 2.45, 9, 1.4, msg .. "\n" .. arcade.record_text(s)) ..
-        "button[0.6,4.1;8.8,0.9;new;Otra ronda]" ..
-        arcade.fs_nav(0.6, 5.2, 8.8, 0.8)
+        "button[0.6,4.05;8.8,1;new;Otra ronda]" ..
+        arcade.fs_nav(0.6, 5.2, 8.8)
 end
 
 local function reset(s)

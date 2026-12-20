@@ -453,8 +453,8 @@ end)
 
 arcade.register_game({
     id       = GAME_ID,
-    title    = "Carrera Claudio (2-6)",
-    desc     = "Carrera multijugador a 500 m",
+    title    = "Carrera Claudio",
+    desc     = "Multijugador, de 2 a 6",
     realtime = true,
     w = W, h = H, scale = 1.2,
     panel_w = #COLORS, panel_h = H,

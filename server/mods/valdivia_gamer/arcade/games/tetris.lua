@@ -201,7 +201,7 @@ arcade.register_game({
     w = BW, h = BH, scale = 1.3,
     panel_w = 4, panel_h = 4,
     controls = { pc = "A/D mover  S bajar  ESPACIO girar  SHIFT soltar",
-                 touch = "JOYSTICK mover/bajar  SALTO girar  AGACHAR soltar" },
+                 touch = "SALTO girar  AGACHAR soltar" },
 
     on_start = function(s)
         s.board = {}

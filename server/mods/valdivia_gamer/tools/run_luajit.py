@@ -14,7 +14,7 @@ import sys
 from lupa import luajit21
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TESTS = ["test_core.lua", "sim_carrera.lua", "sim_carga.lua"]
+TESTS = ["test_core.lua", "sim_carrera.lua", "sim_carga.lua", "sim_uso.lua"]
 
 
 class Exit(Exception):

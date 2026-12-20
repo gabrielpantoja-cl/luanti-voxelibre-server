@@ -138,7 +138,7 @@ end
 -- derecha. Cabe entero en un celular acostado sin que Luanti lo achique.
 local function board_formspec(s, msg)
     local fs = {
-        arcade.fs_head(12.6, 7.4, "#1b1230"),
+        arcade.fs_head(12.6, 7.8, "#1b1230"),
     }
 
     local T, STEP = 1.5, 1.6
@@ -171,14 +171,14 @@ local function board_formspec(s, msg)
     end
 
     -- Controles en cruz
-    fs[#fs + 1] = "style_type[button;font_size=*1.2]"
-    fs[#fs + 1] = "button[8.9,3.1;1.7,1;up;Arriba]"
-    fs[#fs + 1] = "button[7.1,4.2;1.7,1;left;Izq]"
-    fs[#fs + 1] = "button[8.9,4.2;1.7,1;down;Abajo]"
-    fs[#fs + 1] = "button[10.7,4.2;1.7,1;right;Der]"
-    fs[#fs + 1] = "style_type[button;font_size=*1]"
-    fs[#fs + 1] = "button[7.0,5.4;5.3,0.8;new;Reiniciar]"
-    fs[#fs + 1] = arcade.fs_nav(7.0, 6.35, 5.3, 0.8)
+    fs[#fs + 1] = "style_type[button;font=bold;font_size=*1.3]"
+    fs[#fs + 1] = "button[8.9,3.1;1.7,1.1;up;^]"
+    fs[#fs + 1] = "button[7.1,4.3;1.7,1.1;left;<]"
+    fs[#fs + 1] = "button[8.9,4.3;1.7,1.1;down;v]"
+    fs[#fs + 1] = "button[10.7,4.3;1.7,1.1;right;>]"
+    fs[#fs + 1] = "style_type[button;font=normal;font_size=*1]"
+    fs[#fs + 1] = "button[7.0,5.55;5.3,1;new;Reiniciar]"
+    fs[#fs + 1] = arcade.fs_nav(7.0, 6.65, 5.3)
     return table.concat(fs)
 end
 

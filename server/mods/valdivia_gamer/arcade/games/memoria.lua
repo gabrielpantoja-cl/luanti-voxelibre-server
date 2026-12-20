@@ -61,8 +61,8 @@ local function card_formspec(s, msg)
     if msg then
         fs[#fs + 1] = arcade.fs_text(rx - 0.1, 2.1, 5.0, 2.4, msg)
     end
-    fs[#fs + 1] = "button[" .. rx .. ",5.3;4.8,0.9;new;Nuevo juego]"
-    fs[#fs + 1] = arcade.fs_nav(rx, 6.3, 4.8, 0.8)
+    fs[#fs + 1] = "button[" .. rx .. ",5.15;4.8,1;new;Nuevo juego]"
+    fs[#fs + 1] = arcade.fs_nav(rx, 6.25, 4.8)
     return table.concat(fs)
 end
 

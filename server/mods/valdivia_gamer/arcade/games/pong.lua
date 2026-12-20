@@ -59,7 +59,7 @@ end
 arcade.register_game({
     id       = "pong",
     title    = "Pong",
-    desc     = "El duelo original contra la maquina",
+    desc     = "Contra la maquina",
     realtime = true,
     w = W, h = H, scale = 1.5,
     controls = { pc = "W/S = mover", touch = "JOYSTICK arriba/abajo = mover" },

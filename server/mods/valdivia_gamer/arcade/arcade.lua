@@ -722,7 +722,7 @@ function arcade.show_menu(pname)
     local rows = math.ceil(n / cols)
     -- Pantalla baja (celular acostado): sin la linea de descripcion, para
     -- que quepan mas juegos sin hacer scroll.
-    local compact = v.fs.y < 8
+    local compact = v.fs.y < 8 or v.touch
     local row_h = compact and 1.2 or 1.85
     local content_h = rows * row_h
     -- Alto total ideal: cabecera 1.7 + contenido + pie 1.5
@@ -731,9 +731,8 @@ function arcade.show_menu(pname)
     local avail  = fw - 1.2 - (content_h > body_h + 0.05 and 0.6 or 0)   -- scrollbar
     local col_w  = (avail - (cols - 1) * 0.4) / cols
 
-    local how = v.touch and
-        "Toca un juego. Dentro del juego, INVENTARIO = menu y salir." or
-        "Elige un juego. Dentro del juego: E = salir, I = menu."
+    local how = v.touch and "Para salir de un juego: INVENTARIO." or
+        "Dentro del juego: E = salir, I = menu."
 
     local fs = {
         "formspec_version[4]",
@@ -779,10 +778,14 @@ end
 function arcade.show_scores(pname)
     if playing(pname) then return end
     local n = #arcade.order
-    local fw, fh = fs_size(pname, 21, 99)
+    local fw, fh, v = fs_size(pname, 21, 99)
     local cols  = fw >= 17 and 2 or 1
     local rows  = math.ceil(n / cols)
-    local blk_h = 1.75
+    local col_w0 = (math.min(fw, cols == 2 and 21 or 13) - 1.2) / cols
+    -- Cuantos records por linea: con poca anchura o letra grande, 2.
+    local per = (col_w0 >= 9.5 and not v.touch) and 3 or 2
+    local nlines = math.ceil(MAX_SCORES / per)
+    local blk_h = 0.9 + nlines * 0.45
     local content_h = rows * blk_h
     fw, fh = fs_size(pname, cols == 2 and 21 or 13, 1.5 + content_h + 1.5)
     local col_w = (fw - 1.2) / cols
@@ -800,20 +803,20 @@ function arcade.show_scores(pname)
         local x    = ((i - 1) % cols) * col_w
         local y    = math.floor((i - 1) / cols) * blk_h
         local list = arcade.get_scores(id)
-        -- Top 3 en una linea y 4-5 en la siguiente, para que no se salga.
-        local l1, l2 = {}, {}
+        -- "per" records por linea, para que no se salga de la columna.
+        local lines = {}
         for k, e in ipairs(list) do
-            local t = k .. ". " .. e.name .. " " .. arcade.fmt(id, e.score)
-            if k <= 3 then l1[#l1 + 1] = t else l2[#l2 + 1] = t end
+            local li = math.floor((k - 1) / per) + 1
+            lines[li] = lines[li] or {}
+            table.insert(lines[li], k .. ". " .. e.name .. " " .. arcade.fmt(id, e.score))
         end
-        local line = #l1 > 0 and table.concat(l1, "   ") or "(sin jugadas todavia)"
+        if #lines == 0 then lines[1] = { "(sin jugadas todavia)" } end
         body[#body + 1] = "style_type[label;font=bold]"
         body[#body + 1] = "label[" .. x .. "," .. (y + 0.3) .. ";" .. esc(arcade.games[id].title) .. "]"
         body[#body + 1] = "style_type[label;font=normal]"
-        body[#body + 1] = "label[" .. x .. "," .. (y + 0.8) .. ";" .. esc(line) .. "]"
-        if #l2 > 0 then
-            body[#body + 1] = "label[" .. x .. "," .. (y + 1.25) .. ";" ..
-                esc(table.concat(l2, "   ")) .. "]"
+        for li, l in ipairs(lines) do
+            body[#body + 1] = "label[" .. x .. "," .. (y + 0.35 + li * 0.45) .. ";" ..
+                esc(table.concat(l, "   ")) .. "]"
         end
     end
     scroll_wrap(fs, 0.6, 1.1, fw - 1.2, fh - 1.1 - 1.5, content_h, "scorescroll", body)
@@ -841,9 +844,9 @@ end
 -- Botones "Menu" y "Apagar" en una fila (x, y, ancho total). Los maneja el
 -- framework: los juegos solo los dibujan.
 function arcade.fs_nav(x, y, w, h)
-    h = h or 0.9
+    h = h or 1
     local bw = (w - 0.2) / 2
-    return "button[" .. x .. "," .. y .. ";" .. bw .. "," .. h .. ";vg_menu;Otro juego]" ..
+    return "button[" .. x .. "," .. y .. ";" .. bw .. "," .. h .. ";vg_menu;Menu]" ..
         "style[vg_off;bgcolor=#B0283F;textcolor=#FFFFFF]" ..
         "button_exit[" .. (x + bw + 0.2) .. "," .. y .. ";" .. bw .. "," .. h ..
         ";vg_off;Apagar]"

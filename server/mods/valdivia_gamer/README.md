@@ -98,11 +98,17 @@ cd server/mods/valdivia_gamer
 lua tools/test_core.lua          # mapa determinista + todo salto alcanzable (300 mapas)
 lua tools/sim_carrera.lua        # bots: 1P, carrera de 4, auto-partida, abandono, sala llena
 lua tools/sim_carga.lua          # init.lua completo, nodos, aliases, texturas, recetas, autos
-python tools/run_luajit.py       # las 3 de arriba sobre LuaJIT 2.1 (el motor de Luanti)
+lua tools/sim_uso.lua            # uso desde PC, 4 Android y tablet: menus, 10 juegos, carrera PC+tablet
+python tools/run_luajit.py       # las 4 de arriba sobre LuaJIT 2.1 (el motor de Luanti)
 python tools/check_lua.py        # sintaxis de todos los .lua
 ```
 
-`SIM_SEED=<n>` fija el azar de `sim_carrera.lua`. `SIM_TRACE=<jugador>` imprime su
+`sim_uso.lua` mide con tamaños de pantalla **estimados** (la fórmula del formspec de
+Luanti no es pública): marca con `OJO` los textos que se salen, los botones chicos para
+un dedo y las pantallas que no caben. Sirve para detectar problemas gruesos, pero no
+reemplaza probar en el teléfono.
+
+`SIM_SEED=<n>` fija el azar de `sim_carrera.lua` y `sim_uso.lua`. `SIM_TRACE=<jugador>` imprime su
 runner en cada paso.
 
 Texturas: `python tools/generate_textures.py` genera las de la consola y la pantalla,
