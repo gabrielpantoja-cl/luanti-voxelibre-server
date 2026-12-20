@@ -1,82 +1,82 @@
-# Valdivia en Luanti
+# Valdivia in Luanti
 
-**La ciudad de Valdivia, Chile, construida bloque a bloque a partir de OpenStreetMap. Se puede recorrer, construir y jugar en ella con amigos y en familia.**
+**The city of Valdivia, Chile, built block by block from OpenStreetMap. Explore it, build in it and play there with friends and family.**
 
-> **[Sitio web](https://luanti.gabrielpantoja.cl/) | [Galería de fotos](https://luanti.gabrielpantoja.cl/galeria.html)**
+> **[Website](https://luanti.gabrielpantoja.cl/) | [Photo gallery](https://luanti.gabrielpantoja.cl/galeria.html)**
 >
-> *A voxel recreation of Valdivia, Chile, generated from real OpenStreetMap data. Free to join on PC and Android.*
+> *A voxel recreation of Valdivia, Chile, generated from real OpenStreetMap data. Free to join on PC and Android. The in-game language is Spanish.*
 
 ---
 
-## Cómo entrar
+## How to join
 
-1. **Instala Luanti** (gratis) en el [PC](https://www.luanti.org) (Windows, Linux o Mac) o en [Android](https://play.google.com/store/apps/details?id=net.minetest.minetest).
-2. **Agrega el servidor:**
-   - **Dirección:** `luanti.gabrielpantoja.cl`
-   - **Puerto:** `30001`
-3. Elige un nombre y una contraseña, y apareces en la **Plaza Chile**.
+1. **Install Luanti** (free) on [PC](https://www.luanti.org) (Windows, Linux or Mac) or [Android](https://play.google.com/store/apps/details?id=net.minetest.minetest).
+2. **Add the server:**
+   - **Address:** `luanti.gabrielpantoja.cl`
+   - **Port:** `30001`
+3. Pick a name and a password, and you will spawn in **Plaza Chile**.
 
-> iPhone y iPad: Luanti no tiene app oficial para iOS. Desde esos equipos todavía no se puede jugar.
+> iPhone and iPad: Luanti has no official iOS app, so those devices cannot play yet.
 
-## Qué hay en Valdivia
+## What's in Valdivia
 
-- **La ciudad real:** calles, plazas, edificios y ríos de Valdivia generados con [Arnis](https://github.com/louis-e/arnis) desde OpenStreetMap, a escala 1 bloque = 1 metro. Puedes buscar tu casa, tu colegio o la Costanera.
-- **Cabinas de teletransporte:** cabinas rojas y un guía en el spawn llevan a los lugares conocidos de la ciudad. Desde el inventario se puede volver a **Mi casa**.
-- **Autos y motos:** 10 vehículos para recorrer las calles (Vespa, Escarabajo, DeLorean y más).
-- **Hotel Dreams:** un edificio de 15 pisos con discoteca, cartel directorio y una **sala gamer**.
-- **Consola retro con 10 videojuegos**, entre ellos *Claudio's Game* y la **Carrera Claudio** multijugador (de 2 a 6 jugadores, con `/claudio`), además de Snake, Tetris, Breakout, Pong, 2048, Memoria, Atrapa al Topo y una **Trivia de Valdivia**. Guarda récords para todo el servidor. Se juega con teclado o con los controles táctiles del celular.
-- **Ajedrez gigante y carreras de autos** con largada, checkpoints y tiempos.
-- **Gente en las calles:** transeúntes y NPCs que le dan vida a la ciudad.
-- **Música** en tocadiscos y en la discoteca.
+- **The real city:** Valdivia's streets, squares, buildings and rivers, generated with [Arnis](https://github.com/louis-e/arnis) from OpenStreetMap at a scale of 1 block = 1 meter. Look for your house, your school or the Costanera.
+- **Teleport booths:** red booths and a guide at spawn take you to the city's landmarks. From the inventory you can go back to **My home** (*Mi casa*).
+- **Cars and motorbikes:** 10 vehicles to drive around the streets (Vespa, Beetle, DeLorean and more).
+- **Hotel Dreams:** a 15-floor building with a nightclub, a directory sign and a **gaming room**.
+- **Retro console with 10 video games**, including *Claudio's Game* and the multiplayer **Claudio Race** (*Carrera Claudio*, 2 to 6 players, with `/claudio`), plus Snake, Tetris, Breakout, Pong, 2048, Memory, Whack-a-Mole and a **Valdivia Trivia**. Records are saved server-wide. Play with the keyboard or the phone's touch controls.
+- **Giant chess and car races** with a starting line, checkpoints and lap times.
+- **People in the streets:** passers-by and NPCs that bring the city to life.
+- **Music** on record players and in the nightclub.
 
-## Reglas de convivencia
+## House rules
 
-- El servidor es **para niños y familias**: hay que ser amable en el chat.
-- **Tus construcciones están protegidas.** Usa un bloque protector, y un carabinero vigila que nadie destruya lo ajeno.
-- No hay explosiones ni incendios.
-- Para hablar con el administrador, escribe `/gabo <mensaje>` en el chat.
+- The server is **for kids and families**: be kind in the chat.
+- **Your builds are protected.** Use a protector block, and a police officer (*carabinero*) makes sure nobody destroys other people's work.
+- There are no explosions or fires.
+- To talk to the admin, type `/gabo <message>` in the chat.
 
-## Datos del mundo
+## World details
 
 | | |
 |---|---|
-| Dirección | `luanti.gabrielpantoja.cl:30001` |
-| Juego base | VoxeLibre (MineClone2) |
-| Mapa | Valdivia pregenerado desde OpenStreetMap (Arnis), `singlenode` |
-| Jugadores | Hasta 20 a la vez |
+| Address | `luanti.gabrielpantoja.cl:30001` |
+| Base game | VoxeLibre (MineClone2) |
+| Map | Valdivia pre-generated from OpenStreetMap (Arnis), `singlenode` |
+| Players | Up to 20 at a time |
 | Spawn | Plaza Chile |
-| Configuración | [`server/config/luanti-valdivia.conf`](server/config/luanti-valdivia.conf) |
-| Documentación | [`docs/02-VALDIVIA-30001/`](docs/02-VALDIVIA-30001/) |
+| Configuration | [`server/config/luanti-valdivia.conf`](server/config/luanti-valdivia.conf) |
+| Documentation | [`docs/02-VALDIVIA-30001/`](docs/02-VALDIVIA-30001/) (in Spanish) |
 
-## Tecnología
+## Technology
 
-- **Motor:** [Luanti](https://www.luanti.org) 5.18
-- **Juego base:** VoxeLibre (MineClone2) v0.90.1
-- **Mods:** Lua, en `server/mods/` (los de Valdivia empiezan con `valdivia_`)
-- **Infraestructura:** Docker Compose en un VPS (Oracle Cloud, ARM aarch64)
+- **Engine:** [Luanti](https://www.luanti.org) 5.18
+- **Base game:** VoxeLibre (MineClone2) v0.90.1
+- **Mods:** Lua, in `server/mods/` (Valdivia's mods start with `valdivia_`)
+- **Infrastructure:** Docker Compose on a VPS (Oracle Cloud, ARM aarch64)
 
-## Contribuir
+## Contributing
 
-Este repositorio es una distribución que reúne juegos, mods, bibliotecas y medios
-con licencias independientes. El código y la documentación originales están bajo
-la [licencia MIT](LICENSE), salvo que un archivo o subdirectorio indique otra cosa.
-Los componentes de terceros conservan sus propias licencias; la licencia MIT de la
-raíz no los relicencia.
+This repository is a distribution that bundles games, mods, libraries and media
+under independent licenses. Original code and documentation are under the
+[MIT license](LICENSE), unless a file or subdirectory says otherwise.
+Third-party components keep their own licenses; the root MIT license does not
+relicense them.
 
-En [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) hay una lista, no exhaustiva,
-de los componentes principales verificados y de los recursos cuya licencia o
-procedencia aún falta verificar. Los archivos `LICENSE`, `COPYING`, `LEGAL`, README
-y de atribución de cada componente son los que valen.
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) has a non-exhaustive list of
+the main verified components and of the assets whose license or origin is still
+to be verified. Each component's own `LICENSE`, `COPYING`, `LEGAL`, README and
+attribution files are authoritative.
 
-Para aportar:
+To contribute:
 
-- **Repositorio:** [GitHub](https://github.com/gabrielpantoja-cl/luanti-voxelibre-server)
+- **Repository:** [GitHub](https://github.com/gabrielpantoja-cl/luanti-voxelibre-server)
 - **Mods:** `server/mods/` (Lua)
-- **Página web:** `server/landing-page/` (HTML/CSS/JS)
-- **Documentación:** `docs/`
+- **Website:** `server/landing-page/` (HTML/CSS/JS)
+- **Documentation:** `docs/`
 
-Se reciben issues y PRs que vayan con un servidor educativo para niños.
+Issues and PRs that fit an educational server for kids are welcome.
 
 ---
 
-**¡Nos vemos en Valdivia!**
+**See you in Valdivia!**
