@@ -19,9 +19,9 @@ minetest.register_alias("wetlands_snes:controller", modname .. ":controller")
 -- ============================================================
 
 minetest.register_node(modname .. ":console", {
-    description = "Consola Retro (10 juegos)",
+    description = "Consola Retro (9 juegos)",
     _doc_items_longdesc = "Una consola de los anios 90. Click derecho para " ..
-        "jugar Claudio, la Carrera Claudio, Snake, Tetris, Breakout, Pong, 2048, " ..
+        "jugar Claudio (solo o en carrera), Snake, Tetris, Breakout, Pong, 2048, " ..
         "Memoria, Atrapa al Topo y la Trivia de Valdivia.",
     tiles = {
         "wetlands_snes_top.png",

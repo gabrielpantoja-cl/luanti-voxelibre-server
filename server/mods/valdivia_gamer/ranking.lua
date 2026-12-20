@@ -1,7 +1,7 @@
 -- ============================================================================
 -- valdivia_gamer / ranking.lua
 -- Tablero de records para la pared de la Sala Gamer. Pasando el mouse muestra
--- los lideres (Claudio, Carrera Claudio y la mejor vuelta de cada pista de
+-- los lideres (Claudio's Game y la mejor vuelta de cada pista de
 -- autos); click derecho abre la tabla completa de la consola.
 -- ============================================================================
 
@@ -22,7 +22,7 @@ end
 
 local function build_text()
     local lines = { "RECORDS DE LA SALA GAMER", "" }
-    for _, id in ipairs({ "claudio", "claudio_carrera" }) do
+    for _, id in ipairs({ "claudio" }) do
         if arcade.games[id] then
             lines[#lines + 1] = arcade.games[id].title
             lines[#lines + 1] = top_line(id, 3)

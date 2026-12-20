@@ -20,7 +20,7 @@
 - **Teleport booths:** red booths and a guide at spawn take you to the city's landmarks. From the inventory you can go back to **My home** (*Mi casa*).
 - **Cars and motorbikes:** 10 vehicles to drive around the streets (Vespa, Beetle, DeLorean and more).
 - **Hotel Dreams:** a 15-floor building with a nightclub, a directory sign and a **gaming room**.
-- **Retro console with 10 video games**, including *Claudio's Game* and the multiplayer **Claudio Race** (*Carrera Claudio*, 2 to 6 players, with `/claudio`), plus Snake, Tetris, Breakout, Pong, 2048, Memory, Whack-a-Mole and a **Valdivia Trivia**. Records are saved server-wide. Play with the keyboard or the phone's touch controls.
+- **Retro console with 9 video games**, including *Claudio's Game*: run solo for the distance record, or race 2 to 6 friends to 500 m in the same room (`/claudio`), plus Snake, Tetris, Breakout, Pong, 2048, Memory, Whack-a-Mole and a **Valdivia Trivia**. Records are saved server-wide. Play with the keyboard or the phone's touch controls.
 - **Giant chess and car races** with a starting line, checkpoints and lap times.
 - **People in the streets:** passers-by and NPCs that bring the city to life.
 - **Music** on record players and in the nightclub.

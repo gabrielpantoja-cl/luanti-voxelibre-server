@@ -12,7 +12,7 @@
 --      el mundo no se toca, la pantalla cabe, menu del INVENTARIO.
 --   3. Los 4 juegos de formspec se juegan hasta el final con botones.
 --   4. Tabla de records.
--- Y al final una Carrera Claudio PC + tablet hasta el podio.
+-- Y al final una carrera de Claudio's Game PC + tablet hasta el podio.
 --
 -- Las medidas de pantalla son ESTIMACIONES (ver PERFILES): Luanti no expone
 -- la formula exacta del formspec. Sirven para detectar desbordes gruesos, no
@@ -527,30 +527,29 @@ for _, pf in ipairs(PERFILES) do
 end
 
 -- ------------------------------------------------------------
--- Carrera Claudio: PC + tablet
+-- Claudio's Game: carrera PC + tablet
 -- ------------------------------------------------------------
-print("\n== Carrera Claudio: PC + tablet")
+print("\n== Claudio's Game: carrera PC + tablet")
 local pc, tab = "j_pc", "j_tablet"
 commands.claudio.func(pc)
 commands.claudio.func(tab)
 local spc, stab = arcade.sessions[pc], arcade.sessions[tab]
-check(spc and stab and spc.mode == "lobby" and stab.mode == "lobby", "los dos entran a la sala con /claudio")
-press(pc, nil, true)        -- ESPACIO
-players[tab].tap_alt = 0
-press(tab, nil, true)       -- toque en la pantalla
+check(spc and stab and spc.mode == "practice" and stab.mode == "practice", "los dos entran a practicar con /claudio")
+press(pc, "down")           -- S
+press(tab, "down")          -- joystick abajo
 tick(2)
-check(spc.mode == "race" and stab.mode == "race", "listos con ESPACIO (PC) y con un toque (tablet): parte la carrera")
+check(spc.mode == "race" and stab.mode == "race", "listos con S (PC) y joystick abajo (tablet): parte la carrera")
 audit_hud(PERFILES[1], pc, "carrera PC")
 audit_hud(PERFILES[5], tab, "carrera tablet")
 local limit = clock + 320
-while clock < limit and not (spc.over and stab.over) do
+while clock < limit and not (spc.mode == "results" and stab.mode == "results") do
     for _, n in ipairs({ pc, tab }) do
         local s = arcade.sessions[n]
-        if s and not s.over and s.mode == "race" then claudio_bot(n, s) end
+        if s and s.mode == "race" then claudio_bot(n, s) end
     end
     tick()
 end
-check(spc.over and stab.over, string.format("la carrera termina (PC %s, tablet %s)",
+check(spc.mode == "results" and stab.mode == "results", string.format("la carrera termina (PC %s, tablet %s)",
     spc.finish_time and string.format("%.1f s", spc.finish_time) or "no llego",
     stab.finish_time and string.format("%.1f s", stab.finish_time) or "no llego"))
 audit_hud(PERFILES[1], pc, "podio PC")

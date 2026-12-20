@@ -1,14 +1,15 @@
--- Simulador headless del arcade + Claudio (1P y Carrera multijugador).
+-- Simulador headless del arcade + Claudio's Game (practica + carrera).
 -- Imita lo minimo de la API de Luanti y hace jugar a bots, sin servidor.
 --
 --   cd server/mods/valdivia_gamer && lua tools/sim_carrera.lua
 --
 -- Escenarios:
---   1. Claudio 1P: un bot juega hasta caer; queda record en metros.
---   2. Carrera de 4: sala, listos, cuenta regresiva, carrera, meta, podio,
---      record en tiempo (menor gana) y aviso por chat.
+--   1. Practica: un bot juega solo, cae, queda record en metros, sigue en la
+--      sala y parte de nuevo; S solo avisa por chat que busca rival.
+--   2. Carrera de 4: listos con S, cuenta regresiva, carrera, meta, podio sin
+--      record, aviso por chat y vuelta a la practica.
 --   3. Partida automatica: 2 listos + 1 sin listo -> parte a los 15 s y el
---      tercero queda en la sala.
+--      tercero sigue practicando.
 --   4. Un jugador se desconecta a mitad de carrera: la carrera sigue y termina.
 --   5. Sala llena: el septimo no entra.
 
@@ -158,10 +159,11 @@ local function bot_control(name, skill)
     local p, s = players[name], arcade.sessions[name]
     p.ctrl = {}
     if not s or s.over then return end
-    if s.mode == "lobby" then
-        if not s.ready and not s._bot_lazy then p.ctrl.jump = (math.floor(clock / STEP) % 2 == 0) end
-        return
+    if s.mode == "practice" and not s.ready and not s._bot_lazy and not s._bot_solo then
+        -- S (flanco): una pulsacion cada dos pasos hasta quedar listo
+        p.ctrl.down = (math.floor(clock / STEP) % 2 == 0)
     end
+    if s.mode == "results" then return end
     local r = s.runner
     local w = (s.race and s.race.world) or s.world
     if not r or not w or r.dead then return end
@@ -178,8 +180,6 @@ local function bot_control(name, skill)
                 local nx = w.plats[i + 1]
                 local near = nx and (nx.x - (pl.x + pl.w)) <= 2 and nx.w <= 5 and nx.y >= pl.y
                 local edge = pl.x + pl.w + core.HITBOX_HALF - r.x
-                -- Salta en el ultimo tramo (a veces un poco antes) y varia el
-                -- largo del salto; si falla, la proxima vez lo hace distinto.
                 if edge >= 0 and edge < 0.4 + rnd() * 0.5 then
                     if rnd() < skill then
                         p.ctrl.jump = true
@@ -210,46 +210,68 @@ local function check(ok, msg)
     if not ok then fails = fails + 1 end
 end
 
+local function press(name, key)
+    players[name].ctrl = {}; tick()
+    players[name].ctrl = { [key] = true }; tick()
+    players[name].ctrl = {}; tick()
+end
+
 -- 1 -------------------------------------------------------------
+chat_log = {}
 new_player("solo")
-arcade.start("solo", "claudio")
-local ok = run_until(function()
-    local s = arcade.sessions.solo
-    return s and s.over
-end, 120, { solo = 0.97 })
+commands.claudio.func("solo")
 local s = arcade.sessions.solo
-check(ok, "1P: termina (" .. (s and s.score or "?") .. " m)")
+arcade.sessions.solo._bot_solo = true
+check(s and s.mode == "practice", "practica: /claudio entra a practicar")
+local ok = run_until(function() return s.dead_at ~= nil end, 120, { solo = 0.97 })
+local died_at = s.score
+check(ok, "practica: cae (" .. tostring(died_at) .. " m)")
 local best = arcade.best_score("claudio")
-check(best and best.name == "solo" and best.score == s.score, "1P: record guardado en metros")
+check(best and best.name == "solo" and best.score == died_at, "practica: record guardado en metros")
+check(arcade.fmt("claudio", best.score) == died_at .. " m", "practica: record se muestra en metros")
+check(arcade.sessions.solo == s and not s.over, "practica: al caer sigue en el juego (no hay GAME OVER)")
+ok = run_until(function() return s.dead_at == nil end, 3, {})
+check(ok and s.mode == "practice" and not s.runner.dead, "practica: parte de nuevo sola")
+press("solo", "down")
+check(s.ready, "practica: S = listo")
+local asked = false
+for _, m in ipairs(chat_log) do if m:find("busca rival") then asked = true end end
+check(asked, "practica: solo en la sala, S avisa por chat que busca rival")
+press("solo", "down")
+check(not s.ready, "practica: S de nuevo = cancelar")
 local cells = 0
 for _ in pairs(players.solo.huds) do cells = cells + 1 end
--- 30x15 celdas + 4 textos + 1 fondo opaco del modo inmersivo
-check(cells <= 30 * 15 + 5, "1P: " .. cells .. " elementos HUD (<= 455)")
+-- 30x15 celdas + 6x15 del panel + 4 textos + 1 fondo opaco del modo inmersivo
+check(cells <= 30 * 15 + 6 * 15 + 5, "practica: " .. cells .. " elementos HUD")
 arcade.stop("solo", true)
 local left = 0
 for _ in pairs(players.solo.huds) do left = left + 1 end
-check(left == 0, "1P: al salir no quedan HUD colgando")
+check(left == 0, "practica: al salir no quedan HUD colgando")
 
 -- 2 -------------------------------------------------------------
 chat_log = {}
 local racers = { ana = 0.99, beto = 0.9, cata = 0.8, dani = 0.97 }
 for name in pairs(racers) do new_player(name); commands.claudio.func(name) end
-check(chat_log[1] and chat_log[1]:find("abrio una Carrera Claudio"), "carrera: aviso de sala por chat")
 local colors = {}
 for name in pairs(racers) do colors[arcade.sessions[name].color] = true end
 local ncol = 0
 for _ in pairs(colors) do ncol = ncol + 1 end
 check(ncol == 4, "carrera: 4 jugadores con 4 colores distintos")
+local spam = 0
+for _, m in ipairs(chat_log) do if m:find("^ALL:") then spam = spam + 1 end end
+check(spam == 0, "carrera: entrar a practicar no avisa a todo el servidor")
 
 ok = run_until(function() return arcade.sessions.ana.mode == "race" end, 5, racers)
-check(ok, "carrera: todos listos -> parte")
+check(ok, "carrera: todos listos con S -> parte")
 check(hud_text("ana", "big"):match("^%d$") ~= nil, "carrera: cuenta regresiva (" .. hud_text("ana", "big") .. ")")
 local race = arcade.sessions.ana.race
-local start_at = race.start_at
+for name in pairs(racers) do
+    check(arcade.sessions[name].race == race, "carrera: " .. name .. " en la misma carrera")
+end
 
 ok = run_until(function()
     for name in pairs(racers) do
-        if not arcade.sessions[name].over then return false end
+        if arcade.sessions[name].mode ~= "results" then return false end
     end
     return true
 end, 400, racers)
@@ -267,26 +289,23 @@ check(falls > 0, "carrera: hubo caidas y reapariciones (" .. falls .. ")")
 local places = {}
 for name in pairs(racers) do places[arcade.sessions[name].place] = name end
 check(places[1] and places[2] and places[3] and places[4], "carrera: lugares 1 a 4 sin repetir")
-local winner = arcade.sessions[places[1]]
-check(winner.finish_time and hud_text(places[1], "big"):find("^GANASTE LA CARRERA!") ~= nil, "carrera: el 1o ve GANASTE")
-local rec = arcade.get_scores("claudio_carrera")
-local sorted = true
-for i = 2, #rec do if rec[i].score < rec[i - 1].score then sorted = false end end
-check(#rec >= 1 and sorted, "carrera: records ordenados de menor a mayor tiempo")
-check(arcade.fmt("claudio_carrera", rec[1].score):match("^%d+%.%d s$") ~= nil,
-    "carrera: record se muestra como tiempo (" .. arcade.fmt("claudio_carrera", rec[1].score) .. ")")
+check(hud_text(places[1], "big"):find("^GANASTE LA CARRERA!") ~= nil, "carrera: el 1o ve GANASTE")
+check(#arcade.get_scores("claudio_carrera") == 0, "carrera: no guarda record de tiempo")
 local announced = false
 for _, m in ipairs(chat_log) do if m:find("Carrera Claudio: gano") then announced = true end end
 check(announced, "carrera: aviso del ganador por chat")
-check(winner.finish_time == nil or winner.finish_time > 0 and start_at > 0, "carrera: tiempo positivo")
 
--- revancha: ESPACIO en el final vuelve a la sala
-players.ana.ctrl = {}; tick()
-players.ana.ctrl = { jump = true }; tick(); players.ana.ctrl = {}; tick()
-check(arcade.sessions.ana.over, "revancha: ESPACIO justo al terminar no salta el podio")
-for _ = 1, 25 do tick() end
-players.ana.ctrl = { jump = true }; tick(); players.ana.ctrl = {}; tick()
-check(arcade.sessions.ana and arcade.sessions.ana.mode == "lobby", "revancha: ESPACIO despues vuelve a la sala")
+-- ESPACIO justo al terminar no salta el podio; al rato vuelve a practicar solo
+press("ana", "jump")
+check(arcade.sessions.ana.mode == "results", "podio: ESPACIO justo al terminar no lo salta")
+ok = run_until(function()
+    for name in pairs(racers) do
+        if arcade.sessions[name].mode ~= "practice" then return false end
+    end
+    return true
+end, 6, {})
+check(ok, "podio: todos vuelven a practicar")
+check(not arcade.sessions.ana.ready, "podio: vuelven sin estar listos")
 for name in pairs(racers) do arcade.stop(name, true) end
 tick()
 
@@ -298,13 +317,13 @@ run_until(function() return arcade.sessions.e1.ready and arcade.sessions.e2.read
 local t0 = clock
 ok = run_until(function() return arcade.sessions.e1.mode == "race" end, 20, bots3)
 check(ok and clock - t0 >= 14, string.format("auto: parte sola a los %.1f s con 2 listos", clock - t0))
-check(arcade.sessions.e3.mode == "lobby", "auto: el que no estaba listo sigue en la sala")
+check(arcade.sessions.e3.mode == "practice", "auto: el que no estaba listo sigue practicando")
 
 -- 4 -------------------------------------------------------------
 run_until(function() return arcade.sessions.e1.go end, 5, bots3)
 run_until(function() return false end, 3, bots3)
 leave("e2")
-ok = run_until(function() return arcade.sessions.e1.over end, 400, { e1 = 0.95 })
+ok = run_until(function() return arcade.sessions.e1.mode == "results" end, 400, { e1 = 0.95, e3 = 0.95 })
 check(ok, "abandono: la carrera sigue y termina sin el que se fue")
 for _, n in ipairs({ "e1", "e3" }) do arcade.stop(n, true) end
 tick()
@@ -315,7 +334,7 @@ tick()
 local inside = 0
 for i = 1, 7 do
     local x = arcade.sessions["f" .. i]
-    if x and x.mode == "lobby" then inside = inside + 1 end
+    if x and x.mode == "practice" then inside = inside + 1 end
 end
 check(inside == 6, "sala llena: entran 6 de 7")
 

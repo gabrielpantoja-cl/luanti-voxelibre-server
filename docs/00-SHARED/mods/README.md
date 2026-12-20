@@ -50,7 +50,7 @@ Los mods desarrollados por nosotros resuelven problemas que los mods genéricos 
 - **`voxelibre_protection`**: Sistema de protección compatible con VoxeLibre
 - **`auto_road_builder`**: Herramienta de construcción colaborativa
 - **`wetlands-music`**: Música personalizada con mensajes educativos
-- **`valdivia_gamer`**: Videojuegos de Valdivia (arcade, Carrera Claudio, carreras de autos); reemplazó a `broom_racing`
+- **`valdivia_gamer`**: Videojuegos de Valdivia (arcade, Claudio's Game con carreras de 2 a 6, carreras de autos); reemplazó a `broom_racing`
 
 ---
 
@@ -190,7 +190,7 @@ Estos mods fueron creados específicamente para el servidor Wetlands y reflejan 
 | **`voxelibre_protection`** | 1.1.0 | Gabriel Pantoja | Sistema de protección de áreas (**obsoleto** — reemplazado por `protector`) | [Ver README](../../server/mods/voxelibre_protection/README.md) |
 | **`auto_road_builder`** | 1.2.0 | Gabriel Pantoja | Construcción automática de carreteras | [Ver README](../../server/mods/auto_road_builder/README.md) |
 | **`wetlands-music`** | 2.1.0 | Gabriel Pantoja | Discos de música personalizados | [Ver README](../../server/mods/wetlands-music/README.md) |
-| **`valdivia_gamer`** | 1.0 | Gabriel Pantoja | Videojuegos de Valdivia: arcade, Carrera Claudio, ajedrez, carreras de autos (absorbe `wetlands_snes`, `valdivia_juegos_muerte`, `chess`, `broom_racing`) | [Ver README](../../server/mods/valdivia_gamer/README.md) |
+| **`valdivia_gamer`** | 1.0 | Gabriel Pantoja | Videojuegos de Valdivia: arcade, Claudio's Game (práctica y carreras de 2 a 6), ajedrez, carreras de autos (absorbe `wetlands_snes`, `valdivia_juegos_muerte`, `chess`, `broom_racing`) | [Ver README](../../server/mods/valdivia_gamer/README.md) |
 | **`halloween_ghost`** | 1.0 | Wetlands Team | Evento temporal Halloween | [Ver README](../../server/mods/halloween_ghost/README.md) |
 | **`halloween_zombies`** | 1.0 | Wetlands Team | Zombies pacíficos para Halloween | [Ver README](../../server/mods/halloween_zombies/README.md) |
 | **`wetlands_christmas`** | 1.0 | Wetlands Team | Decoraciones navideñas | [Ver README](../../server/mods/wetlands_christmas/README.md) |

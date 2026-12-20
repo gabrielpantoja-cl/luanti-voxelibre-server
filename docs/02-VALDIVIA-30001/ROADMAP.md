@@ -276,6 +276,7 @@ _Nada de esta sección es prioridad hasta cerrar la sección 0._
 
 | Fecha | Qué |
 |-------|-----|
+| 2026-12-20 | Claudio's Game y Carrera Claudio unificados en un solo juego: práctica sola (récord de distancia) y, en la misma sala, carrera de 2 a 6 con S = listo. La carrera ya no guarda récord → [`sala-gamer.md`](sala-gamer.md) |
 | 2026-12-19 | `valdivia_gamer`: un solo mod para los videojuegos (absorbe `wetlands_snes`, `valdivia_juegos_muerte`, `chess`, `broom_racing`). Nuevo: Claudio's Game portado de la web y **Carrera Claudio** de 2 a 6 jugadores con colores, máquinas arcade, tablero de récords y carreras de autos con postes. Probado headless en Lua 5.5 y LuaJIT 2.1; desplegado el 2026-12-19 con los 6 récords de la consola migrados → [`sala-gamer.md`](sala-gamer.md) |
 | 2026-10-30 | Transeúntes (`valdivia_transeuntes`): gente que camina por las calles, sembrada sola alrededor de cada jugador y borrada al alejarse; sigue la calle por sondeo (sin pathfinding) usando el cielo abierto para no entrar a las casas → [`transeuntes.md`](transeuntes.md) |
 | 2026-10-30 | Carabinero anti-grief (`valdivia_policia`): persigue y dispara con ballesta a quien agrede un área protegida ajena; no letal por defecto → [`policia.md`](policia.md) |

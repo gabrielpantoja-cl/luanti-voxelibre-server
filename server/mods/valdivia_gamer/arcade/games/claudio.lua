@@ -1,9 +1,10 @@
 -- ============================================================
--- Claudio's Game - endless runner (1 jugador)
+-- Claudio's Game - dibujo, entrada y modo practica (1 jugador)
 -- Port de games.gabrielpantoja.cl/claudios-game: Claudio corre solo hacia la
 -- derecha y hay que saltar entre plataformas. La fisica y el mapa viven en
 -- claudio/core.lua (sin API de Luanti, con test en tools/test_core.lua).
 -- Aqui solo se dibuja en la pantalla HUD del arcade y se lee el teclado.
+-- El juego (practica + sala + carrera) se registra en claudio_carrera.lua.
 -- ============================================================
 
 local arcade = valdivia_gamer.arcade
@@ -88,51 +89,26 @@ function claudio.new_seed()
     return math.random(1, 2147483646)
 end
 
-local function status(s)
-    local best = arcade.best_score(s.game)
-    local txt = "Distancia: " .. s.score .. " m"
-    if best then txt = txt .. "   Record: " .. best.score .. " (" .. best.name .. ")" end
-    s.screen:line("status", txt)
+-- ------------------------------------------------------------
+-- PRACTICA: un recorrido infinito propio (lo usa claudio_carrera.lua, que
+-- registra el juego y maneja la sala). Devuelve true en el paso en que cae.
+-- ------------------------------------------------------------
+
+function claudio.new_run(s, ready_time)
+    s.world  = core.new_world(claudio.new_seed())
+    s.runner = core.new_runner()
+    s.wait   = ready_time or READY_TIME
+    s.score  = 0
 end
 
-arcade.register_game({
-    id       = "claudio",
-    title    = "Claudio's Game",
-    desc     = "Corre y salta entre plataformas",
-    realtime = true,
-    w = W, h = H, scale = 1.25,
-    controls = { pc = "ESPACIO saltar (mantener = mas alto)   A/D lento/rapido",
-                 touch = "SALTO o toca la pantalla = saltar" },
-
-    on_start = function(s)
-        s.world  = core.new_world(claudio.new_seed())
-        s.runner = core.new_runner()
-        s.ready  = READY_TIME
-        s.screen:line("big", "LISTO?")
-        local cam = claudio.cam_for(s.runner)
-        claudio.draw_world(s.screen, s.world, cam)
-        claudio.draw_runner(s.screen, s.runner, cam, "orange")
-        status(s)
-        s.screen:flush()
-    end,
-
-    on_step = function(s, dtime, pressed, ctrl)
-        local r = s.runner
-        if s.ready > 0 then
-            s.ready = s.ready - dtime
-            if s.ready <= 0 then s.screen:line("big", "") end
-            return
-        end
-
-        core.extend(s.world, r.x + W + 10, r.x - W)
-        core.step(r, s.world, dtime, claudio.read_input(pressed, ctrl))
-        s.score = core.meters(r)
-
-        local cam = claudio.cam_for(r)
-        claudio.draw_world(s.screen, s.world, cam)
-        claudio.draw_runner(s.screen, r, cam, "orange")
-        status(s)
-
-        if r.dead then arcade.game_over(s, "CAISTE!") end
-    end,
-})
+function claudio.run_step(s, dtime, pressed, ctrl)
+    local r = s.runner
+    if s.wait > 0 then
+        s.wait = s.wait - dtime
+        return false
+    end
+    core.extend(s.world, r.x + W + 10, r.x - W)
+    core.step(r, s.world, dtime, claudio.read_input(pressed, ctrl))
+    s.score = core.meters(r)
+    return r.dead
+end

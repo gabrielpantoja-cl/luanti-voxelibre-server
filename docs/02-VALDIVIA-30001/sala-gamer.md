@@ -6,8 +6,8 @@ más". Desde el 2026-12-19 todo lo jugable de Valdivia vive en un solo mod,
 
 | Antes (mod suelto) | Ahora (módulo de `valdivia_gamer`) |
 |---|---|
-| `wetlands_snes` (consola, 8 juegos) | `arcade`: framework + 10 juegos, consola, máquinas, tablero |
-| — | Claudio's Game (1P) y **Carrera Claudio** (2 a 6 jugadores), nuevos |
+| `wetlands_snes` (consola, 8 juegos) | `arcade`: framework + 9 juegos, consola, máquinas, tablero |
+| — | **Claudio's Game**: práctica sola y carrera de 2 a 6 en la misma sala (unificados el 2026-12-20) |
 | `valdivia_juegos_muerte` | `juegos_muerte` (mismo comando y mismo archivo de estado) |
 | `chess` (sin cargar) | `ajedrez` (nodos `chess:*` intactos) |
 | `broom_racing` (escobas, sin cargar) | `carreras`: carreras de **autos** con postes y tiempos |
@@ -83,8 +83,8 @@ Si algo falla, el rollback es devolver el respaldo de `mod_storage.sqlite`, volv
 ## Probar en el juego
 
 - La consola que ya estaba colocada sigue funcionando (alias) y la tabla muestra los récords viejos.
-- Claudio 1P: correr, caer, ver el récord en metros.
-- Carrera Claudio con 2 cuentas (PC más tablet): `/claudio` en ambas, ESPACIO las dos, carrera, podio.
+- Claudio's Game solo: correr, caer, ver el récord en metros y volver a partir; S avisa por chat que buscas rival.
+- Carrera con 2 cuentas (PC más tablet): `/claudio` en ambas, S (o joystick abajo) las dos, carrera, podio y vuelta a la práctica.
 - Máquinas y tablero: colocar, abrir el menú y mirar el infotext.
 - `/juegos_muerte estado` y el tablero de ajedrez.
 - Pista de prueba con 2 checkpoints, recorrida en auto.

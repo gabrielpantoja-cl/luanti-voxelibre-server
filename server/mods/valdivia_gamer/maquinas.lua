@@ -35,7 +35,7 @@ for _, v in ipairs(VARIANTES) do
     local top  = base .. "_arriba"
 
     minetest.register_node(base, {
-        description = "Maquina Arcade " .. v.nombre .. " (10 juegos)",
+        description = "Maquina Arcade " .. v.nombre .. " (9 juegos)",
         _doc_items_longdesc = "Maquina arcade de la Sala Gamer. Click derecho para jugar.",
         tiles = {
             tex(v, "side"), tex(v, "side"), tex(v, "side"),

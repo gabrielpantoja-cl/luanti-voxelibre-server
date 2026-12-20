@@ -143,7 +143,7 @@ end
 check(#errors == 0, "sin logs de error" .. (#errors > 0 and (": " .. errors[1]) or ""))
 check(loaded_msg and loaded_msg:find("arcade, juegos_muerte, ajedrez, carreras") ~= nil,
     "log warning de carga: " .. tostring(loaded_msg))
-check(#valdivia_gamer.arcade.order == 10, "10 juegos en el menu (" .. #valdivia_gamer.arcade.order .. ")")
+check(#valdivia_gamer.arcade.order == 9, "9 juegos en el menu (Claudio y la carrera son uno) (" .. #valdivia_gamer.arcade.order .. ")")
 
 for _, n in ipairs({ "valdivia_gamer:console", "valdivia_gamer:maquina_claudio",
         "valdivia_gamer:maquina_azul_arriba", "valdivia_gamer:tablero",
@@ -259,7 +259,7 @@ check(minetest.get_node({ x = 200, y = 0, z = 200 }).name == "air", "maquina: si
 -- tablero
 place("valdivia_gamer:tablero", { x = 0, y = 50, z = 0 }, gabo)
 local info = minetest.get_meta({ x = 0, y = 50, z = 0 }):get_string("infotext")
-check(info:find("RECORDS DE LA SALA GAMER") and info:find("Carrera Claudio"), "tablero: infotext con records")
+check(info:find("RECORDS DE LA SALA GAMER") and info:find("Claudio's Game"), "tablero: infotext con records")
 
 -- pista: largada (0,10,0), CP1 (60,10,0), CP2 (60,10,60); circuito vuelve a la largada
 local function poste(tipo, pos, fields)

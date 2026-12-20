@@ -1,37 +1,45 @@
 -- ============================================================
--- Carrera Claudio - Claudio's Game multijugador 2.0 (2 a 6 jugadores)
+-- Claudio's Game - practica individual + Carrera Claudio (2 a 6) en un juego
 --
 -- La version web enfrenta a 2 por WebRTC. Aqui todos estan en el mismo
 -- servidor, asi que la carrera vive entera en el server: mismo mapa, misma
 -- cuenta regresiva y nada de latencia que compensar.
 --
---   SALA     El primero abre la sala (aviso por chat, /claudio para unirse).
---            Cada uno recibe un color. ESPACIO = listo; los listos saltan.
---            Parte cuando todos estan listos, o 15 s despues de haber 2
---            listos (los que no, esperan la proxima).
---   CARRERA  Meta a 500 m (linea a cuadros). Si caes, reapareces al inicio de
---            tu ultima plataforma: todos llegan, el tiempo decide. A la
---            derecha, una barra de progreso por color. Rivales fuera de vista
---            = flecha de su color en el borde.
---   FINAL    Cuando todos llegan (o 45 s despues del primero): podio, record
---            de mejor tiempo y aviso por chat. ESPACIO = volver a la sala.
+--   PRACTICA  Al entrar (consola o /claudio) corres solo en tu propio mapa
+--             infinito; al caer se guarda el record de distancia y partes de
+--             nuevo. Todos los que juegan estan en la SALA y tienen un color.
+--   SALA      S (o joystick abajo) = listo para carrera. Solo en la sala, S
+--             avisa por chat que buscas rival. Parte cuando todos los que
+--             practican estan listos (2 o mas), o 15 s despues de haber 2
+--             listos (los demas siguen practicando).
+--   CARRERA   Meta a 500 m (linea a cuadros). Si caes, reapareces al inicio de
+--             tu ultima plataforma: todos llegan, el tiempo decide. A la
+--             derecha, una barra de progreso por color. Rivales fuera de vista
+--             = flecha de su color en el borde.
+--   FINAL     Cuando todos llegan (o 45 s despues del primero): podio y aviso
+--             por chat (la carrera no guarda record). Luego, de vuelta a la
+--             practica.
 -- ============================================================
 
 local arcade  = valdivia_gamer.arcade
 local core    = valdivia_gamer.claudio_core
 local claudio = valdivia_gamer.claudio
 
-local GAME_ID      = "claudio_carrera"
+local GAME_ID      = "claudio"
 local W, H         = claudio.W, claudio.H
 local MAX_PLAYERS  = 6
 local FINISH_M     = 500
 local FINISH_X     = core.x_for_meters(FINISH_M)
 local COUNTDOWN    = 3
 local AUTO_START   = 15     -- s desde que hay 2 listos hasta partir igual
-local RESPAWN      = 1.2    -- s de castigo al caer
+local RESPAWN      = 1.2    -- s de castigo al caer (carrera)
 local FREEZE       = 0.6    -- s quieto (parpadeando) al reaparecer, para prepararse
 local AFTER_FIRST  = 45     -- s que tienen los demas tras la llegada del primero
 local MAX_RACE     = 300    -- tope duro de una carrera
+local RESULTS_TIME = 4      -- s de podio antes de volver a la practica
+local RESULTS_SKIP = 2      -- desde aqui ESPACIO salta el podio
+local RETRY_AUTO   = 1.5    -- practica: s tras caer hasta partir solo de nuevo
+local RETRY_SKIP   = 0.6    -- practica: desde aqui ESPACIO parte de nuevo
 local ANNOUNCE_GAP = 60
 
 local COLORS = {
@@ -43,8 +51,8 @@ local COLORS = {
     { px = "yellow", name = "AMARILLO", hex = 0xF0D84A, chat = "#F0D84A" },
 }
 
-local lobby         = nil   -- { members = {s...}, world, ready_since }
-local races         = {}    -- carreras en curso (set)
+local sala          = { members = {} }   -- todos los que juegan; ready_since
+local races         = {}                 -- carreras en curso (set)
 local last_announce = {}
 
 -- ------------------------------------------------------------
@@ -76,10 +84,6 @@ local function chat_all(color_hex, msg)
     minetest.chat_send_all(minetest.colorize(color_hex, msg))
 end
 
-local function new_lobby()
-    return { members = {}, world = core.new_world(claudio.new_seed()) }
-end
-
 local function free_color(members)
     local used = {}
     for _, m in ipairs(members) do used[m.color] = true end
@@ -93,6 +97,17 @@ local function prune(list)
     for i = #list, 1, -1 do
         if not valid(list[i]) then table.remove(list, i) end
     end
+end
+
+local function practicing()
+    local list, ready = {}, {}
+    for _, m in ipairs(sala.members) do
+        if m.mode == "practice" then
+            list[#list + 1] = m
+            if m.ready then ready[#ready + 1] = m end
+        end
+    end
+    return list, ready
 end
 
 -- Barra lateral: una columna por color, llena segun el progreso (0..1).
@@ -109,79 +124,117 @@ local function draw_bars(sc, entries)
     end
 end
 
+local function title(s)
+    local col = COLORS[s.color]
+    line(s, "title", "CLAUDIO'S GAME  -  eres " .. col.name, col.hex)
+end
+
 -- ------------------------------------------------------------
--- SALA
+-- PRACTICA + SALA
 -- ------------------------------------------------------------
 
-local function join_lobby(s)
-    if not lobby then lobby = new_lobby() end
-    prune(lobby.members)
-    if #lobby.members >= MAX_PLAYERS then
+local function start_practice(s, ready_time)
+    s.mode       = "practice"
+    s.ready      = false
+    s.race       = nil
+    s.dead_at    = nil
+    s.finish_time, s.place = nil, nil
+    claudio.new_run(s, ready_time)
+    line(s, "big", "LISTO?", 0xFFE066)
+end
+
+local function join_sala(s)
+    prune(sala.members)
+    if #sala.members >= MAX_PLAYERS then
         minetest.chat_send_player(s.pname,
-            "La sala de la Carrera Claudio esta llena (6). Prueba en un ratito.")
+            "Claudio's Game esta lleno (" .. MAX_PLAYERS .. " jugadores). Prueba en un ratito.")
         return false
     end
-    s.mode   = "lobby"
-    s.color  = free_color(lobby.members)
-    s.ready  = false
-    s.race   = nil
+    s.color  = free_color(sala.members)
     s._lines = nil
-    table.insert(lobby.members, s)
-
-    local t = now()
-    if #lobby.members == 1 and (last_announce[s.pname] or -1e9) + ANNOUNCE_GAP < t then
-        last_announce[s.pname] = t
-        chat_all("#E8833A", s.pname .. " abrio una Carrera Claudio! Unete con /claudio" ..
-            " o desde la consola (hasta 6 jugadores)")
-    else
-        for _, m in ipairs(lobby.members) do
-            if m ~= s then
-                minetest.chat_send_player(m.pname, minetest.colorize(
-                    COLORS[s.color].chat, s.pname .. " entro a la sala (" ..
-                    COLORS[s.color].name .. ")"))
-            end
+    table.insert(sala.members, s)
+    for _, m in ipairs(sala.members) do
+        if m ~= s then
+            minetest.chat_send_player(m.pname, minetest.colorize(COLORS[s.color].chat,
+                s.pname .. " entro a Claudio's Game (" .. COLORS[s.color].name ..
+                "). S = listo para carrera"))
         end
     end
+    start_practice(s)
     return true
 end
 
-local function draw_lobby(s)
+-- S: listo / no listo. Solo en la sala, ademas avisa por chat (con limite).
+local function toggle_ready(s)
+    s.ready = not s.ready
+    if not s.ready then return end
+    local list = practicing()
+    local t = now()
+    if #list == 1 and (last_announce[s.pname] or -1e9) + ANNOUNCE_GAP < t then
+        last_announce[s.pname] = t
+        chat_all("#E8833A", s.pname .. " busca rival en Claudio's Game! Unete con /claudio" ..
+            " o desde la consola (hasta 6 jugadores)")
+    end
+end
+
+local function draw_practice(s)
     local sc  = s.screen
-    local cam = -6
-    claudio.draw_world(sc, lobby.world, cam)
+    local r   = s.runner
+    local cam = claudio.cam_for(r)
+    claudio.draw_world(sc, s.world, cam)
+    if not r.dead then claudio.draw_runner(sc, r, cam, COLORS[s.color].px) end
 
     local bars = {}
-    local mine
-    for i, m in ipairs(lobby.members) do
-        local hop = m.ready and (math.floor((s.t + i * 0.13) * 3) % 2 == 0)
-        local fake = {
-            x = 1.5 + (i - 1) * 2.6, y = hop and 10 or 11,
-            on_ground = not m.ready, time = s.t,
-        }
-        if m == s then mine = fake
-        else claudio.draw_runner(sc, fake, cam, COLORS[m.color].px) end
-        bars[#bars + 1] = { color = m.color, frac = m.ready and 1 or 0, done = m.ready }
+    for _, m in ipairs(sala.members) do
+        bars[#bars + 1] = { color = m.color, frac = (m.ready or m.mode ~= "practice") and 1 or 0,
+            done = m.mode ~= "practice" }
     end
-    if mine then claudio.draw_runner(sc, mine, cam, COLORS[s.color].px) end
     draw_bars(sc, bars)
 
-    local ready, total = 0, #lobby.members
-    for _, m in ipairs(lobby.members) do if m.ready then ready = ready + 1 end end
+    title(s)
+    local best = arcade.best_score(GAME_ID)
+    local txt  = "Distancia: " .. s.score .. " m"
+    if best then txt = txt .. "   Record: " .. best.score .. " m (" .. best.name .. ")" end
+    line(s, "status", txt, 0xFFFFFF)
 
-    local col = COLORS[s.color]
-    line(s, "title", "CARRERA CLAUDIO  -  eres " .. col.name, col.hex)
-    if total < 2 then
-        line(s, "big", "ESPERANDO JUGADORES" .. string.rep(".", math.floor(s.t * 2) % 4), 0xFF6666)
-    elseif lobby.ready_since then
-        local left = math.max(0, math.ceil(AUTO_START - (now() - lobby.ready_since)))
-        line(s, "big", "PARTE EN " .. left .. " s", 0xFFE066)
+    local list, ready = practicing()
+    local key = s.touch and "ABAJO" or "S"
+    local hint
+    if #list < 2 then
+        hint = s.ready and ("Buscando rival...  " .. key .. " = cancelar")
+            or (key .. " = buscar rival para una carrera")
     else
-        line(s, "big", "SALA: " .. total .. " JUGADORES", 0xFFE066)
+        hint = "Sala " .. #list .. "  -  listos " .. #ready .. "/" .. #list .. "  -  " ..
+            (s.ready and ("TU: LISTO (" .. key .. " = cancelar)") or (key .. " = listo para carrera"))
     end
-    line(s, "status", "Listos " .. ready .. "/" .. total .. "     " ..
-        (s.ready and "TU: LISTO" or (arcade.key_jump(s) .. " = estoy listo")), 0xFFFFFF)
-    line(s, "hint", arcade.hint_text(s, { pc = "Meta a " .. FINISH_M .. " m, hasta 6 jugadores",
-        touch = "Meta a " .. FINISH_M .. " m" }), 0x99AACC)
+    line(s, "hint", hint, s.ready and 0x9BE05A or 0x99AACC)
+
+    if s.dead_at then return end
+    if sala.ready_since and s.ready then
+        local left = math.max(0, math.ceil(AUTO_START - (now() - sala.ready_since)))
+        line(s, "big", "CARRERA EN " .. left .. " s", 0xFFE066)
+    elseif s.wait <= 0 then
+        line(s, "big", "")
+    end
+end
+
+local function practice_step(s, dtime, pressed, ctrl)
+    if pressed.down then toggle_ready(s) end
+    local t = now()
+    if s.dead_at then
+        local since = t - s.dead_at
+        if since >= RETRY_AUTO or (since >= RETRY_SKIP and (pressed.jump or pressed.up)) then
+            claudio.new_run(s, 0.8)
+            s.dead_at = nil
+            line(s, "big", "LISTO?", 0xFFE066)
+        end
+    elseif claudio.run_step(s, dtime, pressed, ctrl) then
+        s.dead_at = t
+        local rank = arcade.add_score(GAME_ID, s.pname, s.score)
+        line(s, "big", "CAISTE!  " .. s.score .. " m" ..
+            (rank and ("\nNUEVO RECORD #" .. rank .. "!") or ""), 0xFF6666)
+    end
+    draw_practice(s)
 end
 
 -- ------------------------------------------------------------
@@ -190,33 +243,28 @@ end
 
 local function start_race(list)
     local race = {
-        world    = lobby.world,
+        world    = core.new_world(claudio.new_seed()),
         members  = list,
         start_at = now() + COUNTDOWN,
         finished = 0,
     }
     for _, s in ipairs(list) do
-        for i, m in ipairs(lobby.members) do
-            if m == s then table.remove(lobby.members, i) break end
-        end
         s.mode        = "race"
         s.race        = race
+        s.ready       = false
+        s.dead_at     = nil
         s.runner      = core.new_runner()
         s.falls       = 0
         s.finish_time = nil
         s.respawn_at  = nil
+        s.freeze_until = nil
         s.last_ground = s.runner.x
         s.go          = false
         s._lines      = nil
         line(s, "big", tostring(COUNTDOWN), 0xFFE066)
     end
     races[race] = true
-    -- Los que no estaban listos siguen en la sala, con otro mapa.
-    if #lobby.members == 0 then
-        lobby = nil
-    else
-        lobby.world, lobby.ready_since = core.new_world(claudio.new_seed()), nil
-    end
+    sala.ready_since = nil
 end
 
 local function progress_x(s)
@@ -228,7 +276,7 @@ end
 local function standings(race)
     local list = {}
     for _, s in ipairs(race.members) do
-        if valid(s) then list[#list + 1] = s end
+        if valid(s) and s.race == race then list[#list + 1] = s end
     end
     table.sort(list, function(a, b)
         if a.finish_time and b.finish_time then return a.finish_time < b.finish_time end
@@ -362,6 +410,7 @@ local function race_step(s, dtime, pressed, ctrl)
     draw_race(s)
 end
 
+-- Fin de carrera: podio unos segundos (sin record) y de vuelta a practicar.
 local function end_race(race)
     races[race] = nil
     local list = standings(race)
@@ -375,17 +424,18 @@ local function end_race(race)
     end
     local podium_txt = table.concat(podium, "\n")
 
+    local t = now()
     for _, s in ipairs(list) do
-        -- El record de este juego es el mejor tiempo (en decimas, menor gana).
-        s.score = s.finish_time and math.max(1, math.floor(s.finish_time * 10 + 0.5)) or 0
+        s.mode          = "results"
+        s.results_since = t
+        s.race          = nil
         local head = s.place == 1 and "GANASTE LA CARRERA!" or
             ("LUGAR " .. s.place .. " DE " .. #list)
-        arcade.game_over(s, head)
-        s._lines = nil
-        s.screen:line("big", head .. "\n\n" .. podium_txt, 0xFFE066)
-        s.screen:line("status", s.rank and ("NUEVO RECORD #" .. s.rank .. "!") or
-            (s.finish_time and ("Tu tiempo: " .. fmt_time(s.finish_time)) or "No alcanzaste a llegar"))
-        arcade.hint(s, { pc = "ESPACIO = otra carrera", touch = "SALTO = otra carrera" })
+        line(s, "big", head .. "\n\n" .. podium_txt, 0xFFE066)
+        line(s, "status", s.finish_time and ("Tu tiempo: " .. fmt_time(s.finish_time))
+            or "No alcanzaste a llegar", 0xFFFFFF)
+        line(s, "hint", arcade.hint_text(s, { pc = "ESPACIO = seguir practicando",
+            touch = "SALTO = seguir practicando" }), 0x99AACC)
     end
 
     local w = list[1]
@@ -397,34 +447,34 @@ local function end_race(race)
     end
 end
 
--- Logica comun a sala y carreras: una vez por paso del servidor.
+local function results_step(s, pressed)
+    local since = now() - s.results_since
+    if since >= RESULTS_TIME or (since >= RESULTS_SKIP and (pressed.jump or pressed.up)) then
+        s._lines = nil
+        start_practice(s, 0.8)
+        draw_practice(s)
+    end
+end
+
+-- Logica comun a la sala y las carreras: una vez por paso del servidor.
 minetest.register_globalstep(function()
     local t = now()
 
-    if lobby then
-        prune(lobby.members)
-        if #lobby.members == 0 then
-            lobby = nil
-        else
-            local ready = {}
-            for _, m in ipairs(lobby.members) do
-                if m.ready then ready[#ready + 1] = m end
-            end
-            if #ready >= 2 and #ready == #lobby.members then
-                start_race(ready)
-            elseif #ready >= 2 then
-                lobby.ready_since = lobby.ready_since or t
-                if t - lobby.ready_since >= AUTO_START then start_race(ready) end
-            else
-                lobby.ready_since = nil
-            end
-        end
+    prune(sala.members)
+    local list, ready = practicing()
+    if #ready >= 2 and #ready == #list then
+        start_race(ready)
+    elseif #ready >= 2 then
+        sala.ready_since = sala.ready_since or t
+        if t - sala.ready_since >= AUTO_START then start_race(ready) end
+    else
+        sala.ready_since = nil
     end
 
     for race in pairs(races) do
         local present, done, min_x, max_x = 0, 0, math.huge, -math.huge
         for _, s in ipairs(race.members) do
-            if valid(s) then
+            if valid(s) and s.race == race then
                 present = present + 1
                 if s.finish_time then
                     done = done + 1
@@ -453,47 +503,49 @@ end)
 
 arcade.register_game({
     id       = GAME_ID,
-    title    = "Carrera Claudio",
-    desc     = "Multijugador, de 2 a 6",
+    title    = "Claudio's Game",
+    desc     = "Corre y salta. Carrera de 2 a 6",
     realtime = true,
     w = W, h = H, scale = 1.2,
     panel_w = #COLORS, panel_h = H,
-    controls = { pc = "ESPACIO = estoy listo", touch = "SALTO o toca = estoy listo" },
-    lower_is_better = true,
-    restart_delay   = 2,
-    format_score = function(score) return fmt_time(score / 10) end,
+    controls = { pc = "ESPACIO saltar   A/D lento/rapido   S = carrera",
+                 touch = "SALTO o toca = saltar   ABAJO = carrera" },
+    format_score = function(score) return score .. " m" end,
 
     on_start = function(s)
-        if not join_lobby(s) then
+        if not join_sala(s) then
             minetest.after(0, arcade.stop, s.pname)
             return
         end
-        draw_lobby(s)
+        draw_practice(s)
     end,
 
     on_stop = function(s)
-        if lobby and s.mode == "lobby" then
-            for i, m in ipairs(lobby.members) do
-                if m == s then table.remove(lobby.members, i) break end
-            end
+        for i, m in ipairs(sala.members) do
+            if m == s then table.remove(sala.members, i) break end
         end
     end,
 
     on_step = function(s, dtime, pressed, ctrl)
-        if s.mode == "lobby" then
-            if pressed.jump or pressed.up then s.ready = not s.ready end
-            draw_lobby(s)
+        if s.mode == "practice" then
+            practice_step(s, dtime, pressed, ctrl)
         elseif s.mode == "race" then
             race_step(s, dtime, pressed, ctrl)
+        elseif s.mode == "results" then
+            results_step(s, pressed)
         end
     end,
 })
 
 minetest.register_chatcommand("claudio", {
-    description = "Entra a la sala de la Carrera Claudio (2 a 6 jugadores)",
+    description = "Juega Claudio's Game: practica sola y carreras de 2 a 6 jugadores",
     func = function(name)
         if not minetest.get_player_by_name(name) then
             return false, "No estas conectado."
+        end
+        local cur = arcade.session(name)
+        if cur and cur.game == GAME_ID then
+            return true, "Ya estas en Claudio's Game. S (o ABAJO) = listo para carrera."
         end
         arcade.start(name, GAME_ID)
         return true

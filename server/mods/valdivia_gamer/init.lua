@@ -6,7 +6,7 @@
 --
 -- Modulos (cada uno se apaga con `valdivia_gamer_<modulo> = false` en el .conf
 -- del mundo, en una linea propia, sin comentario al final):
---   arcade         framework + 10 juegos (arcade/), consola, maquinas, records
+--   arcade         framework + 9 juegos (arcade/), consola, maquinas, records
 --   juegos_muerte  laberinto con zombies y premio (/juegos_muerte, admin)
 --   ajedrez        tablero grande de ajedrez (chess/, GPL-3 de LissoBone)
 --   carreras       carreras de autos con largada, checkpoints y tiempos

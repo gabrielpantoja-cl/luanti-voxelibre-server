@@ -124,7 +124,7 @@ volumes:
 | `voxelibre_protection` | 1.1.0 | `/area_*` | Sistema de protección de áreas | [README.md](./voxelibre_protection/README.md) |
 | `auto_road_builder` | 1.2.0 | `/build_road`, `/build_road_from`, `/repair_road`, `/continue_road` | Construcción automática de carreteras | [README.md](./auto_road_builder/README.md) |
 | `wetlands-music` | 2.1.0 | - | Discos de música personalizados | [README.md](./wetlands-music/README.md) |
-| `valdivia_gamer` | 1.0 | `/arcade`, `/claudio`, `/carreras`, `/juegos_muerte` | Todos los videojuegos de Valdivia: consola y máquinas arcade (10 juegos, Carrera Claudio de 2 a 6), récords, Juegos de la Muerte, ajedrez y carreras de autos. Reemplaza a `wetlands_snes`, `valdivia_juegos_muerte`, `chess` y `broom_racing` | [README.md](./valdivia_gamer/README.md) |
+| `valdivia_gamer` | 1.0 | `/arcade`, `/claudio`, `/carreras`, `/juegos_muerte` | Todos los videojuegos de Valdivia: consola y máquinas arcade (9 juegos; Claudio's Game con carreras de 2 a 6), récords, Juegos de la Muerte, ajedrez y carreras de autos. Reemplaza a `wetlands_snes`, `valdivia_juegos_muerte`, `chess` y `broom_racing` | [README.md](./valdivia_gamer/README.md) |
 | `halloween_ghost` | 1.0 | - | Evento temporal Halloween | [README.md](./halloween_ghost/README.md) |
 | `halloween_zombies` | 1.0 | - | Zombies pacíficos para Halloween | [README.md](./halloween_zombies/README.md) |
 | `wetlands_christmas` | 1.0 | - | Decoraciones navideñas | (Pendiente) |
