@@ -185,4 +185,4 @@ Reportar problemas en:
 
 Que disfrutes decorando tu mundo de VoxeLibre con estas hermosas decoraciones navideñas.
 
-**Servidor oficial**: `luanti.gabrielpantoja.cl:30000`
+**Servidor oficial**: `<SERVER_HOST>:30000`

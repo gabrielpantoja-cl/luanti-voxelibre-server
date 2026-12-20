@@ -66,7 +66,7 @@ Activar proxy de Cloudflare para cache global, proteccion DDoS y analytics sin G
 Permitir compartir links directos a una imagen especifica de la galeria:
 
 ```
-https://luanti.gabrielpantoja.cl/galeria.html?image=bathroom-kit-2025-10
+https://<SERVER_HOST>/galeria.html?image=bathroom-kit-2025-10
 ```
 
 Leer query param al cargar y abrir modal automaticamente.

@@ -3,7 +3,7 @@
 Primer y principal mundo del servidor: un entorno **supervivencia dura, educativa y kid-friendly** (apto
 para niños 7+) con filosofía compassiva y plant-based. Es el mundo "canónico" del servidor. Mods
 propios promueven el cuidado de animales y la exploración no violenta; **no hay PvP** (deshabilitado
-a nivel engine + arena opt-in retirada el 2026-07-31). Dirección pública: `luanti.gabrielpantoja.cl:30000`.
+a nivel engine + arena opt-in retirada el 2026-07-31). Dirección pública: `<SERVER_HOST>:30000`.
 
 ## Resumen
 

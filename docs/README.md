@@ -30,8 +30,8 @@ la filosofía "sin violencia": CTF es un mundo de combate).
 
 ## Enlaces útiles
 
-- `luanti.gabrielpantoja.cl:30000` — Wetlands
-- `luanti.gabrielpantoja.cl:30001` — Valdivia [Chile]
-- `luanti.gabrielpantoja.cl:30002` — 67
-- `luanti.gabrielpantoja.cl:30003` — CTF
-- `luanti.gabrielpantoja.cl:30004` — Plano
+- `<SERVER_HOST>:30000` — Wetlands
+- `<SERVER_HOST>:30001` — Valdivia [Chile]
+- `<SERVER_HOST>:30002` — 67
+- `<SERVER_HOST>:30003` — CTF
+- `<SERVER_HOST>:30004` — Plano

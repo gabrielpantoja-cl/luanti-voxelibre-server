@@ -334,7 +334,7 @@ The original mod author (apercy) likely uses **airutils** as a common dependency
 **Diagnosed By:** Claude Code (AI Assistant)
 **Fix Applied By:** Gabriel Pantoja
 **Testing:** pepelomo, gabo (in-game testing)
-**Server:** Wetlands - luanti.gabrielpantoja.cl:30000
+**Server:** Wetlands - <SERVER_HOST>:30000
 
 ---
 

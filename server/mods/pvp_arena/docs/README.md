@@ -1261,7 +1261,7 @@ Para arena de radio 25 bloques:
 
 - **VoxeLibre Docs**: https://content.luanti.org/packages/Wuzzy/mineclone2/
 - **Luanti Modding API**: https://github.com/minetest/minetest/blob/master/doc/lua_api.txt
-- **Servidor Wetlands**: luanti.gabrielpantoja.cl:30000
+- **Servidor Wetlands**: <SERVER_HOST>:30000
 
 ### Soporte y Contribuciones
 

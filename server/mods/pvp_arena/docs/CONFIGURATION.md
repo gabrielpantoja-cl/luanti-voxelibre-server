@@ -236,7 +236,7 @@ cat server/worlds/world/pvp_arenas.txt
 
 ### Pruebas In-Game
 
-1. **Conectar al servidor**: `luanti.gabrielpantoja.cl:30000`
+1. **Conectar al servidor**: `<SERVER_HOST>:30000`
 
 2. **Verificar modo creativo**:
    - Inventario debe tener todas las categorías

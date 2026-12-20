@@ -715,7 +715,7 @@ Explorar compatibilidad con:
 **Fecha de Creación**: 2025-11-08
 **Última Actualización**: 2025-11-08
 **Mantenedor**: Gabriel Pantoja
-**Servidor**: Wetlands 🌱 (luanti.gabrielpantoja.cl:30000)
+**Servidor**: Wetlands 🌱 (<SERVER_HOST>:30000)
 
 ---
 

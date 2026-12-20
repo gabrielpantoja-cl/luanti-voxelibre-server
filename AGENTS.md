@@ -8,7 +8,7 @@ edits here, not in `CLAUDE.md`.** Personal, machine-local overrides (not shared)
 
 ## Project Overview
 
-Wetlands is a **Luanti (formerly Minetest) game server** — a creative, educational, kid-friendly environment. Custom mods promote animal care and non-violent exploration, while a dedicated PvP arena exists for opt-in combat. Public address: `luanti.gabrielpantoja.cl:30000` (Wetlands) and `:30001` (Valdivia).
+Wetlands is a **Luanti (formerly Minetest) game server** — a creative, educational, kid-friendly environment. Custom mods promote animal care and non-violent exploration, while a dedicated PvP arena exists for opt-in combat. Public address: `<SERVER_HOST>:30000` (Wetlands) and `:30001` (Valdivia).
 
 ## Repository Scope
 
@@ -52,6 +52,9 @@ Rules (verified in production, last 2026-11-10; these supersede older wording el
 - Worlds run with `debug_log_level = warning`: `"action"` logs never show in `docker logs`. Confirm loads with a `"warning"` log or in-game.
 
 Enabling or disabling a mod in production: skill `/activar-mod` (`.conf` + `world.mt` on the VPS with sudo keeping `1000:1000` + restart + confirm + mirror sync).
+
+### Private override and generated config
+Containers mount `server/config/generated/luanti-<world>.conf`, built by `scripts/build-conf.sh` from the tracked `.conf` plus a private override `server/config/private/<world>.conf` (both dirs gitignored; template in `server/config/private.example/`). The override sets `server_address`, `server_url` and `wetlands_admins` (CSV of full-privilege admins, read by `wetlands_newplayer`/`valdivia_newplayer`). **Run `build-conf.sh` before every `docker compose up`/`restart`** (a missing file makes Docker create a directory there). Never commit the public host or admin names from the override: docs use `<SERVER_HOST>`.
 
 ### No inline comments in `.conf` / `world.mt`
 Luanti only treats a line as a comment when it **starts** with `#` (`Settings::parseConfigObject`). In `key = 15   # note` the value is the whole string `15   # note`, so a mod's `tonumber(minetest.settings:get(...))` returns nil and **silently falls back to its default**. Found 2026-11-10: `valdivia_transeuntes_max = 15  # ...` was really running at the mod default of 40 (and `por_jugador` at 12 instead of 5). Always put the comment on its own line above the setting.

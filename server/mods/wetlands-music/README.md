@@ -116,7 +116,7 @@ In survival mode:
 
 - **Game**: VoxeLibre v0.90.1+
 - **Engine**: Luanti 5.13+
-- **Tested**: Wetlands Server (luanti.gabrielpantoja.cl:30000)
+- **Tested**: Wetlands Server (<SERVER_HOST>:30000)
 
 ## Credits
 
@@ -142,7 +142,7 @@ GPL v3.0 - See project root LICENSE file
 ## Support
 
 For questions, suggestions, or new music submissions:
-- Server: luanti.gabrielpantoja.cl:30000
+- Server: <SERVER_HOST>:30000
 - GitHub: github.com/gabrielpantoja-cl/luanti-voxelibre-server
 
 ## Roadmap

@@ -304,7 +304,7 @@ ssh <VPS_USER>@<VPS_IP> "cd $PROJECT_PATH && \
 
 ### 7.2.1. Test de Inventario Creativo
 
-1. **Conectar al servidor**: `luanti.gabrielpantoja.cl:30000`
+1. **Conectar al servidor**: `<SERVER_HOST>:30000`
 2. **Presionar `E`**: Abrir inventario
 3. **Verificar pestaña creativa**: Debe aparecer icono con todos los items
 4. **Buscar item**: Usar barra de búsqueda (ej: "diamond")
@@ -584,4 +584,4 @@ grep -r "gamemode.*survival" server/mods/*/init.lua
 **Última actualización**: 2026-01-16
 **Estado**: ✅ PRODUCCIÓN - Sistema estable y funcionando perfectamente
 **Responsable**: Gabriel Pantoja (gabo)
-**Servidor**: luanti.gabrielpantoja.cl:30000
+**Servidor**: <SERVER_HOST>:30000

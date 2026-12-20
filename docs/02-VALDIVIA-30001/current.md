@@ -139,7 +139,7 @@ Valdivia. No se modificó la metadata de jugadores existentes.
 | Arnis | v2.9.0 (release, CLI) |
 | Gameid | `mineclone2` (corregido post-generación) |
 | Servidor | Anunciado a `servers.luanti.org` |
-| Website URL | `https://luanti.gabrielpantoja.cl/` (botón "Abrir sitio web" del cliente Luanti) |
+| Website URL | `https://<SERVER_HOST>/` (botón "Abrir sitio web" del cliente Luanti) |
 
 ### Archivos en el VPS
 
@@ -281,7 +281,7 @@ real (no bloques vacíos), resultando en un archivo más eficiente.
 - [x] **Upload a VPS:** `rsync` a `<VPS_USER>@<VPS_IP>` (~5 segundos)
 - [x] **Permisos:** `sudo chown 1000:1000` (usuario container = opc)
 - [x] **Servidor iniciado:** Docker container `luanti-valdivia-server` anunciado a servidores públicos
-- [x] **Website URL:** `server_url = https://luanti.gabrielpantoja.cl/` para botón "Abrir sitio web" en cliente Luanti
+- [x] **Website URL:** `server_url = https://<SERVER_HOST>/` para botón "Abrir sitio web" en cliente Luanti
 - [x] **Wetlands deslistado:** `server_announce = false` en `luanti-original.conf` (ya no aparece en lista pública)
 
 ### Pendiente
@@ -391,7 +391,7 @@ En `server/config/luanti-valdivia.conf`, agregar o modificar:
 server_announce = true
 server_name = Valdivia [Chile]
 server_description = Recreación de Valdivia, Chile desde OpenStreetMap en Luanti. Explora la ciudad real, sus calles, ríos y edificios. Modo creativo.
-server_url = https://luanti.gabrielpantoja.cl/
+server_url = https://<SERVER_HOST>/
 server_keywords = valdivia,chile,ciudad,creativo,español
 ```
 
@@ -412,7 +412,7 @@ en sección "Incompatibilidad de Nodos" más abajo).
 
 ## Resumen Ejecutivo
 
-Recreacion fiel de Valdivia usando datos geoespaciales reales de OpenStreetMap y modelos de elevacion SRTM. **La via principal es Arnis con soporte nativo Luanti** (PR #808, branch `luanti-support`), que genera directamente mundos Luanti desde OSM sin necesidad de conversion intermedia. El PR fue compilado y testeado exitosamente el 21 de marzo de 2026. Se realizaron tres generaciones progresivas hasta alcanzar cobertura urbana con Rio Valdivia, industrias, Miraflores y Torobayo. El servidor esta en produccion publica en `luanti.gabrielpantoja.cl:30001`.
+Recreacion fiel de Valdivia usando datos geoespaciales reales de OpenStreetMap y modelos de elevacion SRTM. **La via principal es Arnis con soporte nativo Luanti** (PR #808, branch `luanti-support`), que genera directamente mundos Luanti desde OSM sin necesidad de conversion intermedia. El PR fue compilado y testeado exitosamente el 21 de marzo de 2026. Se realizaron tres generaciones progresivas hasta alcanzar cobertura urbana con Rio Valdivia, industrias, Miraflores y Torobayo. El servidor esta en produccion publica en `<SERVER_HOST>:30001`.
 
 ---
 
@@ -655,14 +655,14 @@ ssh -i ~/.ssh/id_ed25519 <VPS_USER>@<VPS_IP> \
 ### Requisitos de red
 
 - **Oracle Cloud Security List:** Regla de ingreso para UDP 30001 (ademas de la existente para UDP 30000)
-- **DNS:** `luanti.gabrielpantoja.cl` apunta a <VPS_IP>
+- **DNS:** `<SERVER_HOST>` apunta a <VPS_IP>
 
 ### Servidores activos 24/7
 
 | Servidor | Direccion | Puerto | Mundo |
 |----------|-----------|--------|-------|
-| Wetlands | `luanti.gabrielpantoja.cl:30000` | 30000/UDP | world (VoxeLibre **supervivencia** desde 2026-07-31) |
-| Valdivia | `luanti.gabrielpantoja.cl:30001` | 30001/UDP | valdivia (recreacion OSM) |
+| Wetlands | `<SERVER_HOST>:30000` | 30000/UDP | world (VoxeLibre **supervivencia** desde 2026-07-31) |
+| Valdivia | `<SERVER_HOST>:30001` | 30001/UDP | valdivia (recreacion OSM) |
 
 ---
 
@@ -784,7 +784,7 @@ El mundo en produccion cubre:
 - [x] Configurar regla de ingreso UDP 30001 en Oracle Cloud Security List
 - [x] Fix de permisos: `sudo chown -R 911:911 server/worlds/`
 - [x] Levantar ambos servicios con docker compose
-- [x] Verificar acceso publico en `luanti.gabrielpantoja.cl:30001`
+- [x] Verificar acceso publico en `<SERVER_HOST>:30001`
 - [x] Ambos servidores corriendo 24/7
 
 #### v2 (29 junio 2026) — mundo Arnis v2.9.0
@@ -1056,6 +1056,6 @@ Y = probar entre -30 y -55 (depende de la elevacion del terreno)
 - **30 junio 2026:** Corrección de nodos desconocidos (daylight_detector, noteblock, redstone_torch, banners, vegetación acuática del río). Nuevo mod `valdivia_newplayer` — privilegios sin fly. Desactivado `creative_mode` global para bloquear vuelo universal. Habilitado `wetlands_lastpos` (última posición al reconectarse). Nombre del servidor corregido: "Valdivia 2.0" → "Valdivia". Fix inventario creativo admin: VoxeLibre ignora privilegio `creative` con `creative_mode=false` — se resolvió seteando metadata `gamemode=creative` por jugador en `register_on_joinplayer`. Documentación completa en `operations/PRIVILEGIOS.md`.
 - **30 junio 2026 (fix definitivo fly):** `mcl_privs` de VoxeLibre auto-otorgaba `fly` a todos los jugadores creativos (carrera de callbacks de join). `valdivia_newplayer` reescrito para imponer privilegios en **cada join** con `minetest.after(0)` (corre después de mcl_privs → gana siempre) + metadata `mcl_privs:fly_changed=1`. Auto-reparable. Ahora **solo `ADMIN_A` puede volar**; todos tienen `fast` e inventario creativo completo. Reconexión a última posición sigue activa vía `wetlands_lastpos`.
 - **30 junio 2026 (fix reconexión a última posición):** el worldmod `arnis_mapgen` (VPS-only) forcaba el spawn en cada join y otorgaba fly a todos, pisando a `wetlands_lastpos` (bug "siempre aparecen en spawn"). Corregido su `register_on_joinplayer`: solo fuerza spawn a jugadores nuevos (sin `wetlands_lastpos:pos`) y ya no toca privilegios. Backup en VPS: `worldmods/arnis_mapgen/init.lua.bak-*`. **Reaplicar si se regenera Valdivia con Arnis.**
-- **29 junio 2026 (sesión 2):** Fix spawn Y=-4 (emerge_area + world.mt). Fix Valdivia server_announce=false (deslistado). Fix Valdivia server_url=https://luanti.gabrielpantoja.cl. Remapeo v2 corriendo en VPS. Docs actualizados.
+- **29 junio 2026 (sesión 2):** Fix spawn Y=-4 (emerge_area + world.mt). Fix Valdivia server_announce=false (deslistado). Fix Valdivia server_url=https://<SERVER_HOST>. Remapeo v2 corriendo en VPS. Docs actualizados.
 - **22 marzo 2026:** Remap de 9,290 mapblocks (texturas rojas), 10 vehiculos habilitados, notificaciones Discord para Valdivia, landing page actualizada con ambos mundos. Ver `docs/02-VALDIVIA-30001/operations/VALDIVIA_REMAP_Y_VEHICULOS_2026-03-22.md`
 - **21 marzo 2026:** Servidor Valdivia v3 en produccion (puerto 30001), generacion con Arnis PR #808

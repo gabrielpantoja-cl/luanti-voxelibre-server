@@ -214,4 +214,4 @@ minetest.register_node("chess:spawn",{
 
 - **Última actualización de este documento**: 2025-11-22
 - **Versión del mod**: Chess-2221 (2023-02-12)
-- **Servidor**: Wetlands 🌱 | luanti.gabrielpantoja.cl:30000
+- **Servidor**: Wetlands 🌱 | <SERVER_HOST>:30000

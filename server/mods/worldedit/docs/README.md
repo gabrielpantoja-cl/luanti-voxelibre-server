@@ -1024,7 +1024,7 @@ WorldEdit es una herramienta **imprescindible** para administradores de servidor
 - **WorldEdit Wiki**: https://github.com/Uberi/Minetest-WorldEdit/wiki
 - **Luanti Mod API**: https://github.com/minetest/minetest/blob/master/doc/lua_api.txt
 - **VoxeLibre ContentDB**: https://content.luanti.org/packages/Wuzzy/mineclone2/
-- **Servidor Wetlands**: luanti.gabrielpantoja.cl:30000
+- **Servidor Wetlands**: <SERVER_HOST>:30000
 
 ---
 

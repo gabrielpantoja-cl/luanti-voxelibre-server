@@ -182,7 +182,7 @@ Esto permite tener el mod instalado todo el año sin saturar el servidor fuera d
 ## Créditos
 
 - **Desarrollado por**: Wetlands Team
-- **Servidor**: Wetlands (luanti.gabrielpantoja.cl)
+- **Servidor**: Wetlands (<SERVER_HOST>)
 - **Licencia**: GPL v3.0 (compatible con VoxeLibre)
 - **Versión**: 1.0.0
 

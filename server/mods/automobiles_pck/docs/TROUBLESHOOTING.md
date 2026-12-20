@@ -329,4 +329,4 @@ Before deploying automobile mods:
 
 **Last Updated:** 2025-11-15
 **Maintainer:** Gabriel Pantoja
-**Server:** luanti.gabrielpantoja.cl:30000
+**Server:** <SERVER_HOST>:30000

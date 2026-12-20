@@ -188,7 +188,7 @@ ssh <VPS_USER>@<VPS_IP> "sudo cat <PROJECT_PATH>/server/worlds/plano/map_meta.tx
     grep -E 'mg_name|mgflat|np_heat|np_humidity|mg_flags'"
 ```
 
-Entrar a `luanti.gabrielpantoja.cl:30003`: debería aparecer una llanura de pasto sin un solo
+Entrar a `<SERVER_HOST>:30003`: debería aparecer una llanura de pasto sin un solo
 accidente de terreno. Cavar hasta y≈5 debe mostrar piedra.
 
 El puerto 30003/UDP ya estaba abierto en Oracle Cloud + `ufw` desde CTF; no hay que tocar

@@ -205,7 +205,7 @@ Busca y usa bloques especiales:
 
 ## 🔗 Recursos Adicionales
 
-- **Landing Page**: https://luanti.gabrielpantoja.cl
+- **Landing Page**: https://<SERVER_HOST>
 - **Documentación completa**: Ver [README](../README.md)
 - **Guías administrativas**: Para problemas técnicos [Admin](../admin/README.md)
 

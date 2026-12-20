@@ -133,7 +133,7 @@ docker compose logs luanti-server | grep -i error
 docker compose logs luanti-server | grep -i celevator
 
 # 4. Conectar al servidor y probar
-# luanti.gabrielpantoja.cl:30000
+# <SERVER_HOST>:30000
 ```
 
 ---

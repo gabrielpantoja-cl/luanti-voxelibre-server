@@ -35,7 +35,7 @@ nuevo (NPCs, consolas, discoteca) no mueve esa aguja hasta que estén resueltas.
 
 2. **P1 — Valdivia desaparece de la lista pública de servidores.**
    `servers.luanti.org/announce` responde `409` con «Server
-   luanti.gabrielpantoja.cl port 30001 did not respond to ping»: 6 fallos en 24 h.
+   <SERVER_HOST> port 30001 did not respond to ping»: 6 fallos en 24 h.
    Los otros cuatro mundos (30000, 30002, 30003, 30004) tienen **0** fallos en el
    mismo período, así que no es el bug del `--port` hardcodeado (el override de
    `svc-luanti/run` ya está montado) sino alcanzabilidad UDP del 30001 desde

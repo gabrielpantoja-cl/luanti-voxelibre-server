@@ -123,7 +123,7 @@ luanti-mineclonia:
 
 1. Abrir Luanti 5.10+ (cliente)
 2. Pestaña "Unirse al juego"
-3. Direccion: `luanti.gabrielpantoja.cl`
+3. Direccion: `<SERVER_HOST>`
 4. Puerto: `30004`
 5. Nombre + password (cuenta nueva)
 6. Spawn en el mundo — craftea herramientas, busca recursos, sobrevive

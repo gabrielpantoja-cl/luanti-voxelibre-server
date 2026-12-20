@@ -119,7 +119,7 @@ Todas las recetas han sido adaptadas a **VoxeLibre (MineClone2)**.
 
 ### Adaptación Wetlands
 - **Mantenedor:** Gabriel Pantoja
-- **Servidor:** luanti.gabrielpantoja.cl:30000
+- **Servidor:** <SERVER_HOST>:30000
 - **Repositorio:** https://github.com/gabrielpantoja-cl/luanti-voxelibre-server
 - **Licencia Modificaciones:** GPL v3.0
 

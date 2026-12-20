@@ -1,7 +1,7 @@
 # 🎨 Guía Rápida: Agregar Skins desde MinecraftSkins.com
 
 **Fecha**: 2026-01-15
-**Servidor**: Wetlands (luanti.gabrielpantoja.cl:30000)
+**Servidor**: Wetlands (<SERVER_HOST>:30000)
 
 ## 📊 Skins Actuales Instalados
 
@@ -59,7 +59,7 @@ ssh <VPS_USER>@<VPS_IP> 'cd <PROJECT_PATH> && docker-compose restart luanti-serv
 
 ### Paso 4: Verificar en el Juego
 
-1. Conectar al servidor: `luanti.gabrielpantoja.cl:30000`
+1. Conectar al servidor: `<SERVER_HOST>:30000`
 2. Usar comando: `/skin`
 3. Seleccionar el nuevo skin desde el menú
 

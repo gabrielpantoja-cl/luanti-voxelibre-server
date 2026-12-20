@@ -2,8 +2,6 @@
 
 **The city of Valdivia, Chile, built block by block from OpenStreetMap. Explore it, build in it and play there with friends and family.**
 
-> **[Website](https://luanti.gabrielpantoja.cl/) | [Photo gallery](https://luanti.gabrielpantoja.cl/galeria.html)**
->
 > *A voxel recreation of Valdivia, Chile, generated from real OpenStreetMap data. Free to join on PC and Android. The in-game language is Spanish.*
 
 ---
@@ -11,9 +9,7 @@
 ## How to join
 
 1. **Install Luanti** (free) on [PC](https://www.luanti.org) (Windows, Linux or Mac) or [Android](https://play.google.com/store/apps/details?id=net.minetest.minetest).
-2. **Add the server:**
-   - **Address:** `luanti.gabrielpantoja.cl`
-   - **Port:** `30001`
+2. **Find the server:** open **Join Game** and look for *Valdivia* in the public server list (port `30001`).
 3. Pick a name and a password, and you will spawn in **Plaza Chile**.
 
 > iPhone and iPad: Luanti has no official iOS app, so those devices cannot play yet.
@@ -40,7 +36,7 @@
 
 | | |
 |---|---|
-| Address | `luanti.gabrielpantoja.cl:30001` |
+| Port | `30001` (listed in Luanti's public server list) |
 | Base game | VoxeLibre (MineClone2) |
 | Map | Valdivia pre-generated from OpenStreetMap (Arnis), `singlenode` |
 | Players | Up to 20 at a time |

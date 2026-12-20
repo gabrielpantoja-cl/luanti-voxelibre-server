@@ -307,7 +307,7 @@ All craft files updated with VoxeLibre recipes:
 
 **Wetlands Adaptation:**
 - Maintainer: Gabriel Pantoja
-- Server: luanti.gabrielpantoja.cl:30000
+- Server: <SERVER_HOST>:30000
 - Repository: https://github.com/gabrielpantoja-cl/luanti-voxelibre-server
 - Contact: Via GitHub issues
 

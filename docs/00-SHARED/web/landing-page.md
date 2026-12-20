@@ -2,7 +2,7 @@
 
 ## Resumen de Mejoras Implementadas
 
-Este documento detalla las mejoras significativas realizadas en la landing page oficial del servidor Luanti Wetlands Valdivia (`https://luanti.gabrielpantoja.cl`) durante septiembre de 2025.
+Este documento detalla las mejoras significativas realizadas en la landing page oficial del servidor Luanti Wetlands Valdivia (`https://<SERVER_HOST>`) durante septiembre de 2025.
 
 ## 📋 Tareas Completadas
 
@@ -208,7 +208,7 @@ ssh <VPS_USER>@<VPS_IP> "cd $VPS_INFRA_PATH && docker-compose restart nginx"
 
 **Paso 5: Verificar deployment**
 ```bash
-curl -I http://luanti.gabrielpantoja.cl
+curl -I http://<SERVER_HOST>
 # O abrir en navegador para verificar cambios
 ```
 
@@ -248,7 +248,7 @@ volumes:
 - **Tercera imagen real**: Screenshot de gameplay con animales (`wetlands-gameplay-2025-09-13.png`)
 - **Descripción**: "🐷 Aventura con Animales - Interactúa con cerdos y otros animales en paisajes hermosos"
 - **Integración**: Modal funcional con overlay informativo
-- **Deploy**: Actualizado en producción en http://luanti.gabrielpantoja.cl
+- **Deploy**: Actualizado en producción en http://<SERVER_HOST>
 
 **Estado actualizado de la galería**:
 - ✅ **3 imágenes reales** mostrando diferentes aspectos del juego
@@ -279,5 +279,5 @@ volumes:
 **Fecha de finalización**: Septiembre 2025
 **Última actualización**: 13 de Septiembre 2025 (Galería expandida)
 **Desarrollador**: Claude Code con supervisión humana
-**Estado**: ✅ Desplegado en producción - http://luanti.gabrielpantoja.cl
+**Estado**: ✅ Desplegado en producción - http://<SERVER_HOST>
 **Documentación actualizada**: `docs/landing-page.md`

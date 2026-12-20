@@ -175,11 +175,11 @@ VPS: $PROJECT_PATH/server/landing-page
 ### Verificar en produccion
 
 ```bash
-curl -I https://luanti.gabrielpantoja.cl
+curl -I https://<SERVER_HOST>
 ```
 
-- https://luanti.gabrielpantoja.cl (homepage)
-- https://luanti.gabrielpantoja.cl/galeria.html (galeria completa)
+- https://<SERVER_HOST> (homepage)
+- https://<SERVER_HOST>/galeria.html (galeria completa)
 
 ---
 

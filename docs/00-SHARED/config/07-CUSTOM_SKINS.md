@@ -233,5 +233,5 @@ Esto abrirá el menú de personalización donde pueden:
 
 ---
 **Mantenedor**: Gabriel Pantoja
-**Servidor**: Wetlands (luanti.gabrielpantoja.cl:30000)
+**Servidor**: Wetlands (<SERVER_HOST>:30000)
 **Última actualización**: 2025-12-07

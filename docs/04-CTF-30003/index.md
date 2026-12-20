@@ -126,7 +126,7 @@ ssh <VPS_USER>@<VPS_IP> "docker logs --since=2m luanti-ctf-server 2>&1 | \
     grep -iE 'error|warning|listening|capturetheflag'"
 ```
 
-Conectarse a `luanti.gabrielpantoja.cl:30003`. Debería empezar una ronda automáticamente.
+Conectarse a `<SERVER_HOST>:30003`. Debería empezar una ronda automáticamente.
 
 ## Bots para jugar solo (`wetlands_ctf_bots`, 2026-11-15)
 

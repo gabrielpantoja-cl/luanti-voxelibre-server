@@ -1,7 +1,7 @@
 # 🎨 Inventario de Skins - Wetlands Server
 
 **Fecha de actualización**: 2026-01-16
-**Servidor**: luanti.gabrielpantoja.cl:30000
+**Servidor**: <SERVER_HOST>:30000
 **Sistema**: VoxeLibre Custom Skins
 
 ## 📊 Resumen
@@ -216,5 +216,5 @@ Sincroniza todos los skins al servidor VPS.
 ---
 
 **Mantenedor**: Gabriel Pantoja
-**Servidor**: Wetlands (luanti.gabrielpantoja.cl:30000)
+**Servidor**: Wetlands (<SERVER_HOST>:30000)
 **Última actualización**: 2026-01-16 19:30

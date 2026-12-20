@@ -8,7 +8,7 @@ generado desde cero** con la semilla `GAELSIN` y mapgen `v7`, en **modo superviv
 VoxeLibre convencional**. No clona ningún mundo: VoxeLibre genera el mapa al primer
 arranque a partir del seed.
 
-Dirección pública: `luanti.gabrielpantoja.cl:30002`.
+Dirección pública: `<SERVER_HOST>:30002`.
 
 ## Resumen
 
@@ -170,7 +170,7 @@ sudo netfilter-persistent save
 docker logs --since=2m luanti-gaelsin-server 2>&1 | grep -iE 'error|listening|seed|orehud|xray|protector|wetlands_contact'
 ```
 
-En el juego (`luanti.gabrielpantoja.cl:30002`):
+En el juego (`<SERVER_HOST>:30002`):
 - Mundo nuevo (no es el viejo Infierno).
 - Supervivencia: sin vuelo, sin inventario creativo.
 - Jugador nuevo: solo `interact, shout` (`/privs`).

@@ -449,4 +449,4 @@ docker compose logs -f luanti-server | grep -i "music\|jukebox"
 
 **Última actualización**: 2025-10-26
 **Mantenido por**: Gabriel Pantoja (@gabrielpantoja-cl)
-**Servidor de producción**: luanti.gabrielpantoja.cl:30000
+**Servidor de producción**: <SERVER_HOST>:30000

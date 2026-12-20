@@ -11,11 +11,11 @@ Cómo descargar Luanti y conectarse a los servidores. Índice completo en [`../R
 
 | Puerto | Mundo | Tipo |
 |--------|-------|------|
-| `luanti.gabrielpantoja.cl:30000` | Wetlands | Creativo / pacífico |
-| `luanti.gabrielpantoja.cl:30001` | Valdivia [Chile] | Ciudad OSM / pacífico |
-| `luanti.gabrielpantoja.cl:30002` | GAELSIN | Survival / **PvP** |
-| `luanti.gabrielpantoja.cl:30003` | Plano | Mundo plano / construir |
-| `luanti.gabrielpantoja.cl:30004` | Mineclonia | Creativo / Minecraft fiel |
+| `<SERVER_HOST>:30000` | Wetlands | Creativo / pacífico |
+| `<SERVER_HOST>:30001` | Valdivia [Chile] | Ciudad OSM / pacífico |
+| `<SERVER_HOST>:30002` | GAELSIN | Survival / **PvP** |
+| `<SERVER_HOST>:30003` | Plano | Mundo plano / construir |
+| `<SERVER_HOST>:30004` | Mineclonia | Creativo / Minecraft fiel |
 
 > El tutorial de primeros pasos con la filosofía educativa de Wetlands se movió a
 > [`../../01-ORIGINAL-30000/quickstart/primeros-pasos.md`](../../01-ORIGINAL-30000/quickstart/primeros-pasos.md)

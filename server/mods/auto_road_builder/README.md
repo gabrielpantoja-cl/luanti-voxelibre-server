@@ -267,7 +267,7 @@ If you make a mistake, there's no built-in undo. Best practice:
 **Author:** Gabriel Pantoja (with Claude Code)
 **License:** GPLv3
 **Version:** 1.0.0
-**Server:** Wetlands Valdivia (luanti.gabrielpantoja.cl)
+**Server:** Wetlands Valdivia (<SERVER_HOST>)
 **Repository:** https://github.com/gabrielpantoja-cl/luanti-voxelibre-server
 
 ## Support

@@ -304,7 +304,7 @@ docker-compose logs luanti-server | grep wetlands_npcs
 - **Desarrollador Original**: Wetlands Team
 - **Fix y Renombrado**: Gabriel Pantoja + Claude Code
 - **Texturas**: VoxeLibre project (mobs_mc)
-- **Servidor**: luanti.gabrielpantoja.cl:30000
+- **Servidor**: <SERVER_HOST>:30000
 
 ---
 
@@ -316,7 +316,7 @@ GPL v3 - Ver LICENSE file para detalles completos.
 
 ## Links Útiles
 
-- **Servidor Wetlands**: `luanti.gabrielpantoja.cl:30000`
+- **Servidor Wetlands**: `<SERVER_HOST>:30000`
 - **GitHub**: `https://github.com/gabrielpantoja-cl/luanti-voxelibre-server`
 - **Documentación completa**: `docs/mods/WETLANDS_NPCS.md`
 - **Sistema AI**: `docs/AI_BEHAVIORS.md`

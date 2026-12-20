@@ -152,7 +152,7 @@ en sección "Incompatibilidad de Nodos" más abajo).
 
 ## Resumen Ejecutivo
 
-Recreacion fiel de Valdivia usando datos geoespaciales reales de OpenStreetMap y modelos de elevacion SRTM. **La via principal es Arnis con soporte nativo Luanti** (PR #808, branch `luanti-support`), que genera directamente mundos Luanti desde OSM sin necesidad de conversion intermedia. El PR fue compilado y testeado exitosamente el 21 de marzo de 2026. Se realizaron tres generaciones progresivas hasta alcanzar cobertura urbana con Rio Valdivia, industrias, Miraflores y Torobayo. El servidor esta en produccion publica en `luanti.gabrielpantoja.cl:30001`.
+Recreacion fiel de Valdivia usando datos geoespaciales reales de OpenStreetMap y modelos de elevacion SRTM. **La via principal es Arnis con soporte nativo Luanti** (PR #808, branch `luanti-support`), que genera directamente mundos Luanti desde OSM sin necesidad de conversion intermedia. El PR fue compilado y testeado exitosamente el 21 de marzo de 2026. Se realizaron tres generaciones progresivas hasta alcanzar cobertura urbana con Rio Valdivia, industrias, Miraflores y Torobayo. El servidor esta en produccion publica en `<SERVER_HOST>:30001`.
 
 ---
 
@@ -379,14 +379,14 @@ ssh -i ~/.ssh/id_ed25519 <VPS_USER>@<VPS_IP> \
 ### Requisitos de red
 
 - **Oracle Cloud Security List:** Regla de ingreso para UDP 30001 (ademas de la existente para UDP 30000)
-- **DNS:** `luanti.gabrielpantoja.cl` apunta a <VPS_IP>
+- **DNS:** `<SERVER_HOST>` apunta a <VPS_IP>
 
 ### Servidores activos 24/7
 
 | Servidor | Direccion | Puerto | Mundo |
 |----------|-----------|--------|-------|
-| Wetlands | `luanti.gabrielpantoja.cl:30000` | 30000/UDP | world (VoxeLibre **supervivencia** desde 2026-07-31) |
-| Valdivia 2.0 | `luanti.gabrielpantoja.cl:30001` | 30001/UDP | valdivia (recreacion OSM) |
+| Wetlands | `<SERVER_HOST>:30000` | 30000/UDP | world (VoxeLibre **supervivencia** desde 2026-07-31) |
+| Valdivia 2.0 | `<SERVER_HOST>:30001` | 30001/UDP | valdivia (recreacion OSM) |
 
 ---
 
@@ -506,7 +506,7 @@ El mundo en produccion cubre:
 - [x] Configurar regla de ingreso UDP 30001 en Oracle Cloud Security List
 - [x] Fix de permisos: `sudo chown -R 911:911 server/worlds/`
 - [x] Levantar ambos servicios con docker compose
-- [x] Verificar acceso publico en `luanti.gabrielpantoja.cl:30001`
+- [x] Verificar acceso publico en `<SERVER_HOST>:30001`
 - [x] Ambos servidores corriendo 24/7
 
 ### FASE 4 -- Mod de bordes y navegacion (PARCIAL)

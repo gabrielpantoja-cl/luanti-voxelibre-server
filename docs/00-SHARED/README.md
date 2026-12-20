@@ -68,7 +68,7 @@ técnicas de configuración, guías de mods reutilizables, operaciones e infraes
 ### 🌐 [web/](web/) — Landing page e infraestructura web
 | Archivo | Descripción |
 |---------|-------------|
-| [landing-page.md](web/landing-page.md) | Arquitectura y deploy de `luanti.gabrielpantoja.cl` (cubre todos los mundos) |
+| [landing-page.md](web/landing-page.md) | Arquitectura y deploy de `<SERVER_HOST>` (cubre todos los mundos) |
 | [api-docs.md](web/api-docs.md) | Documentación de futuras APIs |
 | [nginx/](web/nginx/) | Configuración nginx de referencia |
 

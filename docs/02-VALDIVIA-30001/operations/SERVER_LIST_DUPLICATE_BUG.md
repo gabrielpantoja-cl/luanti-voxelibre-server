@@ -368,7 +368,7 @@ curl -X POST https://servers.luanti.org/announce \
 La entrada fantasma muestra `uptime` incrementándose al mismo ritmo que el
 tiempo real (~300s cada 5 minutos). Esto ocurre porque `servers.luanti.org`
 re-pingea periódicamente la entrada para verificar que el servidor sigue vivo
-(el ping va a `luanti.gabrielpantoja.cl:30000`, que hoy responde con Wetlands).
+(el ping va a `<SERVER_HOST>:30000`, que hoy responde con Wetlands).
 Aunque el ping solo mide latencia, el servidor list **actualiza `updateTime`**
 de la entrada, y el uptime reportado es el que el servidor (Wetlands) devuelve
 al responder — de ahí que avance sincronizado.
@@ -382,11 +382,11 @@ La respuesta de `sfan5` es correcta en teoría, pero incompleta para nuestro cas
 
 El problema: `servers.luanti.org` tiene un **background pinger UDP** que verifica
 liveness de cada entrada usando el campo `address` del anuncio — es decir, el
-**dominio** `luanti.gabrielpantoja.cl`, no la IP del VPS original que hizo el
+**dominio** `<SERVER_HOST>`, no la IP del VPS original que hizo el
 anuncio. Cuando el dominio apunta al nuevo VPS Oracle, el pinger llega a
 **Wetlands (puerto 30000)**, que responde, y `updateTime` del fantasma se
 refresca. El fantasma nunca expira mientras exista un servidor respondiendo en
-`luanti.gabrielpantoja.cl:30000`.
+`<SERVER_HOST>:30000`.
 
 El pinger proviene de la IP **93.190.143.88** (servers.luanti.org) usando UDP.
 

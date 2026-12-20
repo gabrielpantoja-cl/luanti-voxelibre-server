@@ -1,6 +1,6 @@
 ---
 name: landing-page
-description: "Mantiene la landing page server/landing-page (luanti.gabrielpantoja.cl): HTML, CSS y JS vanilla, galería y página de Valdivia. Usar para agregar novedades, imágenes o arreglar el sitio."
+description: "Mantiene la landing page server/landing-page (<SERVER_HOST>): HTML, CSS y JS vanilla, galería y página de Valdivia. Usar para agregar novedades, imágenes o arreglar el sitio."
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
 memory: project

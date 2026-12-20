@@ -1,7 +1,7 @@
 # Wetlands NPCs - Documentacion
 
 **Mod**: wetlands_npcs v1.2.0
-**Servidor**: Wetlands (luanti.gabrielpantoja.cl:30000)
+**Servidor**: Wetlands (<SERVER_HOST>:30000)
 **Ultima actualizacion**: Febrero 2026
 
 ---

@@ -123,7 +123,7 @@ Ver `/docs/.gitignore` para archivos excluidos.
 
 ## 🌍 Comunidad
 
-- **Servidor:** luanti.gabrielpantoja.cl:30000
+- **Servidor:** <SERVER_HOST>:30000
 - **Issues:** GitHub Issues
 - **Discusiones:** GitHub Discussions
 - **Idioma principal:** Español (documentación y código)

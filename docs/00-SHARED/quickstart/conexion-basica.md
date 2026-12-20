@@ -38,7 +38,7 @@ flatpak install flathub net.minetest.Minetest
 
 ### 3. Configurar Conexión
 **Datos del servidor**:
-- **Address** / **Dirección**: `luanti.gabrielpantoja.cl`
+- **Address** / **Dirección**: `<SERVER_HOST>`
 - **Port** / **Puerto**: `30000`
 - **Name** / **Nombre**: Tu nombre de usuario preferido
 - **Password** / **Contraseña**: (dejar vacío para nuevos usuarios)
@@ -101,7 +101,7 @@ Una vez conectado, puedes usar estos comandos en el chat:
 **Soluciones**:
 1. Verificar conexión a internet
 2. Intentar más tarde
-3. Consultar la landing page: https://luanti.gabrielpantoja.cl
+3. Consultar la landing page: https://<SERVER_HOST>
 
 ### Error de Versión
 **Problema**: "Protocol version mismatch"
@@ -120,7 +120,7 @@ Una vez conectado, puedes usar estos comandos en el chat:
 
 ## 🔗 Enlaces Útiles
 
-- **Landing Page**: https://luanti.gabrielpantoja.cl
+- **Landing Page**: https://<SERVER_HOST>
 - **Descargas Luanti**: https://www.luanti.org/downloads/
 - **Documentación**: [README principal](../README.md)
 

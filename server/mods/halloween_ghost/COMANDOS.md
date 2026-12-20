@@ -247,4 +247,4 @@ Tiempo de vida: 240 segundos (4 minutos)
 **Versión del mod**: 2.0 (Octubre 2025)
 **Autor**: Wetlands Team
 **Servidor**: Wetlands - Servidor Educativo y Compasivo
-**URL**: luanti.gabrielpantoja.cl:30000
+**URL**: <SERVER_HOST>:30000
