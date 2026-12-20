@@ -4,10 +4,19 @@
 --
 -- Dos tipos de juego:
 --   * realtime = true  -> la "pantalla" es una rejilla de elementos HUD tipo
---     image (un elemento por celda, estilo matriz LED). El jugador queda
---     congelado y sus teclas WASD actuan como D-pad. Asi se juega igual que en
---     una consola de verdad, sin clics.
+--     image (un elemento por celda, estilo matriz LED). El jugador entra en
+--     MODO INMERSIVO: el mundo queda tapado por un fondo opaco, el HUD del
+--     mundo se apaga, no puede picar ni colocar, y sus controles (WASD o el
+--     joystick tactil, saltar, tocar la pantalla) solo mueven el juego.
 --   * realtime = false -> el juego vive en un formspec (turnos, sin prisa).
+--
+-- Salir: en el PC, E. En cualquier dispositivo, el boton de INVENTARIO abre
+-- el menu de la consola (volver, reiniciar, otro juego, apagar). Se usa el
+-- inventario porque es el unico boton que el control tactil de Android
+-- siempre muestra.
+--
+-- La rejilla y los textos se dimensionan con get_player_window_information:
+-- llenan la pantalla del PC y caben en un celular de 6".
 --
 -- IMPORTANTE: nunca se generan texturas dinamicas ([combine: o [png:) por
 -- frame. El cliente cachea las texturas generadas de forma indefinida y la
@@ -27,6 +36,8 @@ local storage       = minetest.get_mod_storage()
 local CELL_TEX      = 16     -- pixeles de las texturas de celda
 local MAX_SCORES    = 5      -- entradas guardadas por juego
 local DEFAULT_SCALE = 1.4
+local MAX_CELL      = 56     -- tope del lado de una celda (unidades HUD)
+local Z_BG, Z_CELL, Z_TEXT = 100, 101, 102   -- por encima de los HUD del mundo
 
 -- Paleta de celdas disponibles (ver tools/generate_textures.py)
 arcade.PX = {}
@@ -35,6 +46,64 @@ for _, c in ipairs({
     "green", "lime", "cyan", "blue", "purple", "pink", "brown",
 }) do
     arcade.PX[c] = "wetlands_snes_px_" .. c .. ".png"
+end
+
+-- ============================================================
+-- PANTALLA DEL JUGADOR (PC / celular)
+-- ============================================================
+
+-- Datos de la ventana del jugador. Sin datos (cliente viejo o recien
+-- conectado) se asume un PC 1600x900.
+function arcade.view(pname)
+    local w = minetest.get_player_window_information and
+        minetest.get_player_window_information(pname)
+    if not w or not w.size then
+        return { known = false, touch = false, hud = 1, g = 1,
+                 sw = 1600, sh = 900, fs = { x = 20, y = 11.25 } }
+    end
+    local hud = (w.real_hud_scaling and w.real_hud_scaling > 0) and w.real_hud_scaling or 1
+    local gui = (w.real_gui_scaling and w.real_gui_scaling > 0) and w.real_gui_scaling or hud
+    return {
+        known = true,
+        touch = w.touch_controls == true,
+        hud   = hud,
+        g     = gui / hud,              -- cuanto mas grande se ve la fuente que el HUD
+        sw    = w.size.x / hud,         -- pantalla en unidades HUD
+        sh    = w.size.y / hud,
+        fs    = w.max_formspec_size or { x = 20, y = 11.25 },
+    }
+end
+
+-- Textos de controles segun dispositivo. ctl = { pc = "...", touch = "..." }
+-- o un string (igual para los dos).
+local EXIT_TXT = {
+    pc    = "E = salir   I = menu",
+    touch = "INVENTARIO = menu / salir",
+}
+
+local function pick(s, ctl)
+    if type(ctl) == "table" then
+        return (s.touch and ctl.touch or ctl.pc) or ""
+    end
+    return ctl or ""
+end
+
+-- Linea de ayuda: controles del juego + como salir.
+function arcade.hint_text(s, ctl)
+    local txt = pick(s, ctl)
+    local exit = s.touch and EXIT_TXT.touch or EXIT_TXT.pc
+    return txt ~= "" and (txt .. "   |   " .. exit) or exit
+end
+
+-- Fija la linea de ayuda. Llamar solo cuando cambia (no en cada paso).
+function arcade.hint(s, ctl)
+    if not s.screen then return end
+    s.screen:line("hint", arcade.hint_text(s, ctl))
+end
+
+-- Palabra para "saltar / accion" segun dispositivo (para textos de juegos).
+function arcade.key_jump(s)
+    return s.touch and "SALTO" or "ESPACIO"
 end
 
 -- ============================================================
@@ -93,43 +162,70 @@ local function add_cell(player, scale, x, y)
         offset    = { x = math.floor(x + 0.5), y = math.floor(y + 0.5) },
         scale     = { x = scale, y = scale },
         text      = arcade.PX.off,
-        z_index   = 1,
+        z_index   = Z_CELL,
     })
 end
 
+-- size: multiplicador de la fuente del jugador (NO pixeles: 1 = normal).
 local function add_text(player, y, color, size)
     return player:hud_add({
         type      = "text",
         position  = { x = 0.5, y = 0.5 },
         alignment = { x = 0,   y = 0   },
         offset    = { x = 0,   y = math.floor(y + 0.5) },
-        scale     = { x = 100, y = 100 },
         text      = "",
         number    = color,
         style     = 5,   -- 1 negrita + 4 monoespaciada (look retro)
-        size      = { x = size or 0, y = 0 },
-        z_index   = 2,
+        size      = { x = size or 1 },
+        z_index   = Z_TEXT,
     })
+end
+
+-- Tamanos de texto: en pantallas chicas o tactiles van mas contenidos para
+-- dejarle alto a la rejilla, pero nunca bajo 1 (la fuente normal).
+local function text_sizes(v)
+    if v.touch or v.sh < 520 then
+        return { title = 1.3, big = 1.8, status = 1.1, hint = 1 }
+    end
+    return { title = 1.8, big = 2.4, status = 1.35, hint = 1.1 }
 end
 
 -- w, h: celdas de la pantalla principal.
 -- opts.panel_w / opts.panel_h: rejilla extra a la derecha (ej. "siguiente
 -- pieza" de Tetris), separada por una celda de aire.
+-- opts.view: resultado de arcade.view (si no, se calcula).
 function arcade.new_screen(player, w, h, opts)
     opts = opts or {}
-    local scale = opts.scale or DEFAULT_SCALE
-    local cell  = CELL_TEX * scale
+    local pname = player:get_player_name()
+    local v     = opts.view or arcade.view(pname)
     local pw    = opts.panel_w or 0
     local ph    = opts.panel_h or 0
+    local ts    = text_sizes(v)
+
+    -- Alto aproximado de una linea de texto en unidades HUD.
+    local function lh(size) return math.ceil(16 * size * v.g * 1.3) end
+    local top_res = lh(ts.title) + 10
+    local bot_res = lh(ts.status) + lh(ts.hint) + 18
 
     -- Ancho total (principal + aire + panel) para centrar el conjunto.
     local total_w = w + (pw > 0 and (pw + 1) or 0)
-    local left    = -(total_w * cell) / 2 + cell / 2   -- centro de la columna 1
-    local top     = -(h * cell) / 2 + cell / 2         -- centro de la fila 1
+    local cell
+    if v.known then
+        cell = math.min(
+            v.sw * 0.94 / total_w,
+            (v.sh * 0.92 - top_res - bot_res) / h)
+        cell = math.max(4, math.min(MAX_CELL, math.floor(cell)))
+    else
+        cell = CELL_TEX * (opts.scale or DEFAULT_SCALE)
+    end
+    local scale = cell / CELL_TEX
+
+    local left = -(total_w * cell) / 2 + cell / 2   -- centro de la columna 1
+    local top  = -(h * cell) / 2 + cell / 2         -- centro de la fila 1
 
     local self = setmetatable({
         player = player,
-        pname  = player:get_player_name(),
+        pname  = pname,
         w = w, h = h, panel_w = pw, panel_h = ph,
         cell = cell, scale = scale,
         buf = {}, cur = {}, ids = {},
@@ -161,10 +257,11 @@ function arcade.new_screen(player, w, h, opts)
     end
 
     local half = (h * cell) / 2
-    self.texts.title  = add_text(player, -half - 30, 0xFFE066, 24)
-    self.texts.status = add_text(player,  half + 18, 0xFFFFFF, 20)
-    self.texts.hint   = add_text(player,  half + 44, 0x99AACC, 16)
-    self.texts.big    = add_text(player, 0, 0xFF6666, 32)
+    self.texts.title  = add_text(player, -half - top_res / 2, 0xFFE066, ts.title)
+    self.texts.status = add_text(player,  half + 6 + lh(ts.status) / 2, 0xFFFFFF, ts.status)
+    self.texts.hint   = add_text(player,  half + 12 + lh(ts.status) + lh(ts.hint) / 2,
+        0x99AACC, ts.hint)
+    self.texts.big    = add_text(player, 0, 0xFF6666, ts.big)
 
     return self
 end
@@ -237,23 +334,71 @@ function Screen:destroy()
 end
 
 -- ============================================================
--- CONGELAR / LIBERAR AL JUGADOR
+-- MODO INMERSIVO: separar el juego del mundo
 -- ============================================================
 
-local function lock_player(player, s)
+local esc = minetest.formspec_escape
+
+-- Menu de la consola que aparece en el boton de INVENTARIO mientras se juega.
+-- Es un button_exit en todo: los campos llegan con formname "".
+local function pause_formspec(s)
+    local title = s.def.title
+    return table.concat({
+        "formspec_version[4]",
+        "size[9,7.4]",
+        "bgcolor[#120024F0;true]",
+        "style_type[label;font=bold;font_size=*1.3]",
+        "label[0.6,0.7;", esc(title), "]",
+        "style_type[label;font=normal;font_size=*1]",
+        "label[0.6,1.35;El juego sigue corriendo mientras ves este menu.]",
+        "style_type[button_exit;font_size=*1.2]",
+        "button_exit[0.6,1.9;7.8,1.1;vg_back;Volver al juego]",
+        "button_exit[0.6,3.2;7.8,1.1;vg_restart;Empezar de nuevo]",
+        "button_exit[0.6,4.5;7.8,1.1;vg_menu;Elegir otro juego]",
+        "style[vg_off;bgcolor=#B0283F;textcolor=#FFFFFF]",
+        "button_exit[0.6,5.8;7.8,1.1;vg_off;Apagar consola]",
+    })
+end
+
+local LOOK_UP = -1.45   -- mirar al cielo: lo que toque no apunta a un nodo
+
+local function enter_immersive(player, s)
     s.saved_physics = player:get_physics_override()
     s.saved_flags   = player:hud_get_flags()
+    s.saved_inv     = player:get_inventory_formspec()
+    s.saved_pitch   = player:get_look_vertical()
     player:set_physics_override({ speed = 0, jump = 0, sneak = false })
     player:hud_set_flags({
         hotbar = false, healthbar = false, crosshair = false,
         wielditem = false, breathbar = false, minimap = false,
+        minimap_radar = false, chat = false,
     })
+    player:set_look_vertical(LOOK_UP)
+    s.bg_id = player:hud_add({
+        type      = "image",
+        position  = { x = 0.5, y = 0.5 },
+        alignment = { x = 0, y = 0 },
+        offset    = { x = 0, y = 0 },
+        scale     = { x = -100, y = -100 },   -- 100 % de la pantalla
+        text      = arcade.PX.off .. "^[colorize:#07000f:200",
+        z_index   = Z_BG,
+    })
+    s.pause_fs = pause_formspec(s)
+    player:set_inventory_formspec(s.pause_fs)
+    s.inv_check = 0
 end
 
-local function unlock_player(player, s)
+local function leave_immersive(player, s)
     if not player then return end
+    if s.bg_id then player:hud_remove(s.bg_id) end
     if s.saved_physics then player:set_physics_override(s.saved_physics) end
     if s.saved_flags   then player:hud_set_flags(s.saved_flags) end
+    if s.saved_pitch   then player:set_look_vertical(s.saved_pitch) end
+    -- Si el juego base cambio el inventario mientras jugaba, el globalstep ya
+    -- guardo su version mas nueva en saved_inv.
+    if s.saved_inv and player:get_inventory_formspec() == s.pause_fs then
+        player:set_inventory_formspec(s.saved_inv)
+    end
 end
 
 -- ============================================================
@@ -283,7 +428,7 @@ function arcade.stop(pname, silent)
         end
     end
     if s.screen then s.screen:destroy() end
-    if s.locked and player then unlock_player(player, s) end
+    if s.locked and player then leave_immersive(player, s) end
     if not silent and player then
         minetest.close_formspec(pname, "")
         minetest.after(0.1, function()
@@ -294,6 +439,12 @@ function arcade.stop(pname, silent)
     end
 end
 
+-- Apaga la consola: sin menu y sin ningun formspec abierto.
+function arcade.power_off(pname)
+    arcade.stop(pname, true)
+    minetest.close_formspec(pname, "")
+end
+
 function arcade.start(pname, game_id)
     local def = arcade.games[game_id]
     if not def then return false end
@@ -302,6 +453,7 @@ function arcade.start(pname, game_id)
 
     arcade.stop(pname, true)
 
+    local v = arcade.view(pname)
     local s = {
         pname  = pname,
         player = player,
@@ -311,18 +463,21 @@ function arcade.start(pname, game_id)
         over   = false,
         t      = 0,
         prev   = {},
+        view   = v,
+        touch  = v.touch,
     }
     arcade.sessions[pname] = s
 
     if def.realtime then
         minetest.close_formspec(pname, "")
-        lock_player(player, s)
+        enter_immersive(player, s)
         s.locked = true
         s.screen = arcade.new_screen(player, def.w, def.h, {
             scale = def.scale, panel_w = def.panel_w, panel_h = def.panel_h,
+            view = v,
         })
         s.screen:line("title", def.title)
-        s.screen:line("hint", def.hint or "E = salir")
+        arcade.hint(s, def.controls or def.hint)
     end
 
     local ok, err = pcall(def.on_start, s)
@@ -354,7 +509,7 @@ function arcade.game_over(s, title)
             txt = txt .. "   Record: " .. arcade.fmt(s.game, best.score) .. " (" .. best.name .. ")"
         end
         s.screen:line("status", txt)
-        s.screen:line("hint", "ESPACIO = otra vez   |   E = salir")
+        arcade.hint(s, { pc = "ESPACIO = otra vez", touch = "SALTO = otra vez" })
     end
     return rank
 end
@@ -375,6 +530,24 @@ end
 -- ============================================================
 
 local KEYS = { "up", "down", "left", "right", "jump", "sneak", "aux1" }
+local STICK = 0.5   -- umbral del joystick tactil
+
+-- Une teclado, joystick tactil y toques en un solo control:
+--   direccion  <- WASD o joystick (movement_x / movement_y)
+--   jump       <- ESPACIO, boton SALTO, clic o toque en la pantalla
+local function read_controls(player)
+    local raw = player:get_player_control()
+    local mx, my = raw.movement_x or 0, raw.movement_y or 0
+    return {
+        up    = raw.up    or my >  STICK,
+        down  = raw.down  or my < -STICK,
+        left  = raw.left  or mx < -STICK,
+        right = raw.right or mx >  STICK,
+        jump  = raw.jump  or raw.dig or raw.place,
+        sneak = raw.sneak,
+        aux1  = raw.aux1,
+    }
+end
 
 minetest.register_globalstep(function(dtime)
     for pname, s in pairs(arcade.sessions) do
@@ -382,7 +555,19 @@ minetest.register_globalstep(function(dtime)
         if not player then
             arcade.sessions[pname] = nil
         elseif s.def.realtime then
-            local ctrl    = player:get_player_control()
+            -- El juego base puede reescribir el inventario (armadura, modo
+            -- creativo...): se guarda su version y se vuelve a poner el menu.
+            s.inv_check = (s.inv_check or 0) + dtime
+            if s.locked and s.inv_check >= 1 then
+                s.inv_check = 0
+                local cur = player:get_inventory_formspec()
+                if cur ~= s.pause_fs then
+                    s.saved_inv = cur
+                    player:set_inventory_formspec(s.pause_fs)
+                end
+            end
+
+            local ctrl    = read_controls(player)
             local pressed = {}
             for _, k in ipairs(KEYS) do
                 local now = ctrl[k] and true or false
@@ -395,7 +580,7 @@ minetest.register_globalstep(function(dtime)
             elseif s.over then
                 -- restart_delay: segundos en que ESPACIO no reinicia (para que
                 -- quien venia apretando saltar alcance a ver el resultado).
-                local wait = s.def.restart_delay or 0
+                local wait = s.def.restart_delay or 0.6
                 local since = (minetest.get_us_time() - (s.over_us or 0)) / 1e6
                 if pressed.jump and since >= wait then arcade.start(pname, s.game) end
             else
@@ -432,8 +617,55 @@ minetest.register_on_player_hpchange(function(player, hp_change, reason)
     return hp_change
 end, true)
 
+-- Quien esta en un juego de tiempo real no toca el mundo: ni pica, ni
+-- coloca, ni golpea nodos. OJO: NO se usa minetest.is_protected, porque cada
+-- negativa dispara register_on_protection_violation y eso manda al carabinero
+-- de valdivia_policia y da vuelta la camara (protector) a un nino que solo
+-- estaba tocando la pantalla para saltar. Los nodos usan estas funciones del
+-- core a traves de redef_wrapper, asi que envolverlas alcanza.
+local function playing(name)
+    local s = name and arcade.sessions[name]
+    return s and s.locked
+end
+
+local function player_name(obj)
+    return obj and obj.is_player and obj:is_player() and obj:get_player_name() or nil
+end
+
+local old_node_dig = minetest.node_dig
+function minetest.node_dig(pos, node, digger)
+    if playing(player_name(digger)) then return false end
+    return old_node_dig(pos, node, digger)
+end
+
+local old_node_punch = minetest.node_punch
+function minetest.node_punch(pos, node, puncher, pointed_thing)
+    if playing(player_name(puncher)) then return end
+    return old_node_punch(pos, node, puncher, pointed_thing)
+end
+
+local old_item_place = minetest.item_place
+function minetest.item_place(itemstack, placer, pointed_thing, param2)
+    if playing(player_name(placer)) then return itemstack, nil end
+    return old_item_place(itemstack, placer, pointed_thing, param2)
+end
+
+-- Ni pega ni le pegan mientras juega.
+minetest.register_on_punchplayer(function(player, hitter)
+    if playing(player:get_player_name()) then return true end
+    if hitter and hitter:is_player() and playing(hitter:get_player_name()) then
+        return true
+    end
+end)
+
+-- Al desconectarse, el objeto del jugador desaparece con su fisica, sus
+-- banderas de HUD y su formspec de inventario: al volver, el juego base los
+-- arma de cero. Basta con olvidar la sesion (y avisarle al juego).
 minetest.register_on_leaveplayer(function(player)
-    arcade.sessions[player:get_player_name()] = nil
+    local pname = player:get_player_name()
+    local s = arcade.sessions[pname]
+    arcade.sessions[pname] = nil
+    if s and s.def.on_stop then pcall(s.def.on_stop, s) end
 end)
 
 minetest.register_on_dieplayer(function(player)
@@ -447,69 +679,126 @@ minetest.register_on_shutdown(function()
 end)
 
 -- ============================================================
--- MENU PRINCIPAL
+-- MENU PRINCIPAL Y TABLA DE RECORDS (se adaptan al ancho de pantalla)
 -- ============================================================
 
-local function esc(t)
-    return minetest.formspec_escape(t)
+-- Tamano del formspec: lo mas grande que cabe sin que Luanti lo achique,
+-- con tope para que en el PC no quede gigante.
+local function fs_size(pname, max_w, want_h)
+    local v  = arcade.view(pname)
+    local fw = math.max(8, math.min(max_w, v.fs.x - 0.4))
+    local fh = math.max(5, math.min(want_h, v.fs.y - 0.3))
+    return fw, fh, v
 end
 
+-- Contenido con scroll: si no cabe en el alto disponible.
+local function scroll_wrap(fs, x, y, w, h, content_h, name, body)
+    if content_h <= h + 0.05 then
+        fs[#fs + 1] = "container[" .. x .. "," .. y .. "]"
+        for _, e in ipairs(body) do fs[#fs + 1] = e end
+        fs[#fs + 1] = "container_end[]"
+        return
+    end
+    fs[#fs + 1] = "scroll_container[" .. x .. "," .. y .. ";" .. (w - 0.6) .. "," ..
+        h .. ";" .. name .. ";vertical;0.1]"
+    for _, e in ipairs(body) do fs[#fs + 1] = e end
+    fs[#fs + 1] = "scroll_container_end[]"
+    fs[#fs + 1] = "scrollbaroptions[max=" .. math.ceil((content_h - h) * 10) ..
+        ";thumbsize=" .. math.floor(h * 10) .. "]"
+    fs[#fs + 1] = "scrollbar[" .. (x + w - 0.5) .. "," .. y .. ";0.45," .. h ..
+        ";vertical;" .. name .. ";0]"
+end
+
+local OFF_STYLE = "style[quit;bgcolor=#B0283F;textcolor=#FFFFFF]"
+
 function arcade.show_menu(pname)
-    local n    = #arcade.order
-    local rows = math.ceil(n / 2)
-    local h    = 1.9 + rows * 1.55 + 1.3
+    -- Con un juego de tiempo real en curso, el menu sale por el inventario:
+    -- asi un toque sobre la consola no abre el menu en medio del juego.
+    if playing(pname) then return end
+
+    local n = #arcade.order
+    local fw, fh, v = fs_size(pname, 13, 99)
+    local cols = fw >= 11.5 and 2 or 1
+    local rows = math.ceil(n / cols)
+    -- Pantalla baja (celular acostado): sin la linea de descripcion, para
+    -- que quepan mas juegos sin hacer scroll.
+    local compact = v.fs.y < 8
+    local row_h = compact and 1.2 or 1.85
+    local content_h = rows * row_h
+    -- Alto total ideal: cabecera 1.7 + contenido + pie 1.5
+    fw, fh = fs_size(pname, 13, 1.7 + content_h + 1.5)
+    local body_h = fh - 1.7 - 1.5
+    local avail  = fw - 1.2 - (content_h > body_h + 0.05 and 0.6 or 0)   -- scrollbar
+    local col_w  = (avail - (cols - 1) * 0.4) / cols
+
+    local how = v.touch and
+        "Toca un juego. Dentro del juego, INVENTARIO = menu y salir." or
+        "Elige un juego. Dentro del juego: E = salir, I = menu."
 
     local fs = {
         "formspec_version[4]",
-        "size[12,", h, "]",
+        "size[", fw, ",", fh, "]",
         "bgcolor[#120024;true]",
-        "style_type[label;font=bold]",
-        "label[4.4,0.6;CONSOLA RETRO]",
-        "style_type[label;font=normal]",
-        "label[0.6,1.25;Elige un juego. Los de tiempo real se juegan con WASD.]",
+        "style_type[label;font=bold;font_size=*1.3]",
+        "label[0.6,0.6;CONSOLA RETRO]",
+        "style_type[label;font=normal;font_size=*1]",
+        "label[0.6,1.25;", esc(how), "]",
+        "style_type[button;font_size=*1.1]",
     }
 
+    local body = {}
     for i, id in ipairs(arcade.order) do
         local def  = arcade.games[id]
-        local col  = (i - 1) % 2
-        local row  = math.floor((i - 1) / 2)
-        local x    = 0.6 + col * 5.6
-        local y    = 1.8 + row * 1.55
+        local col  = (i - 1) % cols
+        local row  = math.floor((i - 1) / cols)
+        local x    = col * (col_w + 0.4)
+        local y    = row * row_h
         local best = arcade.best_score(id)
-        local tag  = def.realtime and "  [WASD]" or ""
-        fs[#fs + 1] = "button[" .. x .. "," .. y .. ";5.2,0.9;play_" .. id ..
-            ";" .. esc(def.title .. tag) .. "]"
+        body[#body + 1] = "button[" .. x .. "," .. y .. ";" .. col_w .. ",1;play_" ..
+            id .. ";" .. esc(def.title) .. "]"
         local sub = def.desc or ""
         if best then
-            sub = sub .. "  -  Record: " .. arcade.fmt(id, best.score) .. " (" .. best.name .. ")"
+            sub = "Record: " .. arcade.fmt(id, best.score) .. " (" .. best.name .. ")"
         end
-        fs[#fs + 1] = "style_type[label;font_size=*0.8]"
-        fs[#fs + 1] = "label[" .. (x + 0.1) .. "," .. (y + 1.2) .. ";" .. esc(sub) .. "]"
-        fs[#fs + 1] = "style_type[label;font_size=*1]"
+        if not compact then
+            body[#body + 1] = "label[" .. (x + 0.1) .. "," .. (y + 1.3) .. ";" .. esc(sub) .. "]"
+        end
     end
+    scroll_wrap(fs, 0.6, 1.7, fw - 1.2, body_h, content_h, "menuscroll", body)
 
-    local by = 1.8 + rows * 1.55 + 0.35
-    fs[#fs + 1] = "button[0.6," .. by .. ";5.2,0.9;scores;Tabla de records]"
-    fs[#fs + 1] = "button_exit[6.2," .. by .. ";5.2,0.9;quit;Apagar consola]"
+    local by = fh - 1.25
+    local bw = (fw - 1.6) / 2
+    fs[#fs + 1] = "button[0.6," .. by .. ";" .. bw .. ",1;scores;Tabla de records]"
+    fs[#fs + 1] = OFF_STYLE
+    fs[#fs + 1] = "button_exit[" .. (1.0 + bw) .. "," .. by .. ";" .. bw ..
+        ",1;quit;Apagar consola]"
 
     minetest.show_formspec(pname, modname .. ":menu", table.concat(fs))
 end
 
 function arcade.show_scores(pname)
-    -- Dos columnas: con 10 juegos una sola columna no cabe en un notebook.
-    local n    = #arcade.order
-    local rows = math.ceil(n / 2)
+    if playing(pname) then return end
+    local n = #arcade.order
+    local fw, fh = fs_size(pname, 21, 99)
+    local cols  = fw >= 17 and 2 or 1
+    local rows  = math.ceil(n / cols)
+    local blk_h = 1.75
+    local content_h = rows * blk_h
+    fw, fh = fs_size(pname, cols == 2 and 21 or 13, 1.5 + content_h + 1.5)
+    local col_w = (fw - 1.2) / cols
+
     local fs = {
         "formspec_version[4]",
-        "size[21,", 2.6 + rows * 1.6, "]",
+        "size[", fw, ",", fh, "]",
         "bgcolor[#120024;true]",
-        "style_type[label;font=bold]",
-        "label[8.6,0.6;TABLA DE RECORDS]",
-        "style_type[label;font=normal]",
+        "style_type[label;font=bold;font_size=*1.3]",
+        "label[0.6,0.6;TABLA DE RECORDS]",
+        "style_type[label;font=normal;font_size=*1]",
     }
+    local body = {}
     for i, id in ipairs(arcade.order) do
-        local x    = 0.6 + ((i - 1) % 2) * 10.2
-        local y    = 1.4 + math.floor((i - 1) / 2) * 1.6
+        local x    = ((i - 1) % cols) * col_w
+        local y    = math.floor((i - 1) / cols) * blk_h
         local list = arcade.get_scores(id)
         -- Top 3 en una linea y 4-5 en la siguiente, para que no se salga.
         local l1, l2 = {}, {}
@@ -518,25 +807,88 @@ function arcade.show_scores(pname)
             if k <= 3 then l1[#l1 + 1] = t else l2[#l2 + 1] = t end
         end
         local line = #l1 > 0 and table.concat(l1, "   ") or "(sin jugadas todavia)"
-        fs[#fs + 1] = "style_type[label;font=bold]"
-        fs[#fs + 1] = "label[" .. x .. "," .. y .. ";" .. esc(arcade.games[id].title) .. "]"
-        fs[#fs + 1] = "style_type[label;font=normal;font_size=*0.8]"
-        fs[#fs + 1] = "label[" .. x .. "," .. (y + 0.5) .. ";" .. esc(line) .. "]"
+        body[#body + 1] = "style_type[label;font=bold]"
+        body[#body + 1] = "label[" .. x .. "," .. (y + 0.3) .. ";" .. esc(arcade.games[id].title) .. "]"
+        body[#body + 1] = "style_type[label;font=normal]"
+        body[#body + 1] = "label[" .. x .. "," .. (y + 0.8) .. ";" .. esc(line) .. "]"
         if #l2 > 0 then
-            fs[#fs + 1] = "label[" .. x .. "," .. (y + 0.95) .. ";" .. esc(table.concat(l2, "   ")) .. "]"
+            body[#body + 1] = "label[" .. x .. "," .. (y + 1.25) .. ";" ..
+                esc(table.concat(l2, "   ")) .. "]"
         end
-        fs[#fs + 1] = "style_type[label;font_size=*1]"
     end
-    fs[#fs + 1] = "button[9," .. (1.5 + rows * 1.6) .. ";3,0.9;back;Volver]"
+    scroll_wrap(fs, 0.6, 1.1, fw - 1.2, fh - 1.1 - 1.5, content_h, "scorescroll", body)
+
+    local by = fh - 1.25
+    local bw = (fw - 1.6) / 2
+    fs[#fs + 1] = "button[0.6," .. by .. ";" .. bw .. ",1;back;Volver]"
+    fs[#fs + 1] = OFF_STYLE
+    fs[#fs + 1] = "button_exit[" .. (1.0 + bw) .. "," .. by .. ";" .. bw ..
+        ",1;quit;Apagar consola]"
     minetest.show_formspec(pname, modname .. ":scores", table.concat(fs))
+end
+
+-- ============================================================
+-- BOTONES COMUNES DE LOS JUEGOS DE FORMSPEC
+-- ============================================================
+
+-- Formspec del tamano pedido, achicado si no cabe (Luanti igual lo escala,
+-- pero asi se sabe cuanto espacio hay de verdad). Devuelve el encabezado.
+function arcade.fs_head(w, h, bg)
+    return "formspec_version[4]size[" .. w .. "," .. h .. "]bgcolor[" ..
+        (bg or "#120024") .. ";true]"
+end
+
+-- Botones "Menu" y "Apagar" en una fila (x, y, ancho total). Los maneja el
+-- framework: los juegos solo los dibujan.
+function arcade.fs_nav(x, y, w, h)
+    h = h or 0.9
+    local bw = (w - 0.2) / 2
+    return "button[" .. x .. "," .. y .. ";" .. bw .. "," .. h .. ";vg_menu;Otro juego]" ..
+        "style[vg_off;bgcolor=#B0283F;textcolor=#FFFFFF]" ..
+        "button_exit[" .. (x + bw + 0.2) .. "," .. y .. ";" .. bw .. "," .. h ..
+        ";vg_off;Apagar]"
+end
+
+-- Texto que se ajusta solo al ancho (label no corta lineas).
+function arcade.fs_text(x, y, w, h, text)
+    return "textarea[" .. x .. "," .. y .. ";" .. w .. "," .. h .. ";;;" .. esc(text or "") .. "]"
 end
 
 -- ============================================================
 -- RUTEO DE FORMSPECS
 -- ============================================================
 
+-- Botones de navegacion comunes (menu de pausa del inventario y juegos de
+-- formspec). Devuelve true si atendio algo.
+local function handle_nav(pname, fields)
+    local s = arcade.sessions[pname]
+    if fields.vg_off then
+        arcade.power_off(pname)
+        return true
+    elseif fields.vg_menu then
+        arcade.stop(pname)
+        if not s then arcade.show_menu(pname) end
+        return true
+    elseif fields.vg_restart then
+        if s then arcade.start(pname, s.game) end
+        return true
+    elseif fields.vg_back then
+        return true
+    end
+    return false
+end
+
 minetest.register_on_player_receive_fields(function(player, formname, fields)
     local pname = player:get_player_name()
+
+    -- Menu de pausa (formspec de inventario: formname vacio).
+    if formname == "" then
+        if (fields.vg_off or fields.vg_menu or fields.vg_restart or fields.vg_back)
+                and arcade.sessions[pname] then
+            return handle_nav(pname, fields)
+        end
+        return false
+    end
 
     if formname == modname .. ":menu" then
         if fields.scores then
@@ -561,7 +913,9 @@ minetest.register_on_player_receive_fields(function(player, formname, fields)
     local game_id, page = formname:match("^" .. modname .. ":([%w_]+):(.*)$")
     if not game_id then return false end
     local s = arcade.sessions[pname]
-    if not s or s.game ~= game_id or not s.def.on_fields then return true end
+    if not s or s.game ~= game_id then return true end
+    if handle_nav(pname, fields) then return true end
+    if not s.def.on_fields then return true end
     local ok, err = pcall(s.def.on_fields, s, page, fields)
     if not ok then
         minetest.log("error", "[" .. modname .. "] on_fields " .. game_id ..

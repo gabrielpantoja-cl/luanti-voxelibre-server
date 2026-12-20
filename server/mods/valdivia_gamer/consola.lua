@@ -94,9 +94,14 @@ minetest.register_chatcommand("arcade", {
             return false, "No estas conectado."
         end
         if param == "salir" then
-            arcade.stop(name, true)
-            minetest.close_formspec(name, "")
+            arcade.power_off(name)
             return true, "Consola apagada."
+        end
+        local s = arcade.session(name)
+        if s and s.locked then
+            -- En pleno juego: /arcade lleva al menu (sale del juego).
+            arcade.stop(name)
+            return true
         end
         arcade.show_menu(name)
         return true

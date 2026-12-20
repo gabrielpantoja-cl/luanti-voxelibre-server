@@ -12,7 +12,7 @@ al final de la línea: `valdivia_gamer_<modulo> = false`.
 
 | Módulo | Qué es | Archivos |
 |---|---|---|
-| `arcade` | Framework de consola retro (pantalla HUD de celdas, WASD, récords) con 10 juegos, la consola, 3 máquinas arcade y el tablero de récords | `arcade/`, `claudio/`, `consola.lua`, `maquinas.lua`, `ranking.lua` |
+| `arcade` | Framework de consola retro (pantalla HUD de celdas, modo inmersivo, teclado y táctil, récords) con 10 juegos, la consola, 3 máquinas arcade y el tablero de récords | `arcade/`, `claudio/`, `consola.lua`, `maquinas.lua`, `ranking.lua` |
 | `juegos_muerte` | Laberinto con zombies y premio (admin: `/juegos_muerte colocar`) | `juegos_muerte.lua`, [README_juegos_muerte.md](README_juegos_muerte.md) |
 | `ajedrez` | Tablero grande de ajedrez de LissoBone (GPL-3, ver `chess/LICENSE`) | `chess/` |
 | `carreras` | Carreras de autos de `automobiles_pck` con largada, checkpoints, meta y mejores tiempos | `carreras.lua` |
@@ -21,13 +21,43 @@ al final de la línea: `valdivia_gamer_<modulo> = false`.
 
 Claudio's Game y la Carrera Claudio, Snake, Tetris, Breakout, Pong, 2048, Memoria,
 Atrapa al Topo y la Trivia de Valdivia. Se abren con la consola, una máquina arcade,
-el control de mano o `/arcade`. La E sale del juego.
+el control de mano o `/arcade`.
+
+### Modo inmersivo y controles (PC, celular y tablet)
+
+Los juegos de tiempo real (Claudio, Carrera, Snake, Tetris, Breakout y Pong) tapan
+el mundo con un fondo opaco y apagan su HUD: hotbar, vida, mira, minimapa y chat.
+Mientras dura el juego, el jugador no puede picar, colocar, golpear nodos, pegar ni
+recibir daño, y mira al cielo. Por eso un toque en la pantalla no alcanza un bloque.
+Todo eso se deshace al salir. El bloqueo envuelve `minetest.node_dig`, `node_punch`
+e `item_place`, **no** `is_protected`: una negativa de `is_protected` le mandaría el
+carabinero (`valdivia_policia`) a un niño que solo está tocando la pantalla.
+
+| Acción | PC | Celular o tablet (Android) |
+|---|---|---|
+| Mover | WASD | Joystick |
+| Saltar o acción | ESPACIO o clic | Botón SALTO o tocar la pantalla |
+| Menú de la consola (volver, reiniciar, otro juego, apagar) | I (inventario) | Botón INVENTARIO |
+| Salir rápido | E | Botón INVENTARIO y luego **Apagar consola** |
+
+El menú sale en el botón de inventario porque es el único botón que el control táctil
+siempre muestra. Mientras se juega, el formspec de inventario se reemplaza por el
+menú y al salir vuelve el de VoxeLibre. El juego **no** se pausa con el menú abierto,
+porque el servidor no sabe cuándo se abre el inventario.
+
+La rejilla y los textos se dimensionan con `get_player_window_information`: llenan la
+pantalla del PC y caben en un celular de 6". El menú, la tabla de récords y los
+juegos de formspec (2048, Memoria, Topo y Trivia) se diseñaron horizontales, de unos
+12,6 × 7,4, para que Luanti no los achique en un celular. Con poco alto, el menú pasa a
+filas compactas con scroll. Todos tienen botones **Otro juego** y **Apagar**.
+
+iPhone y iPad: Luanti no tiene cliente oficial para iOS.
 
 ### Claudio's Game
 
 Port de [Claudio's Game](https://games.gabrielpantoja.cl/claudios-game/): Claudio
-corre solo y hay que saltar entre plataformas. ESPACIO salta (mantenerlo da un salto
-más alto), A frena y D acelera. El núcleo (`claudio/core.lua`) no usa la API de Luanti:
+corre solo y hay que saltar entre plataformas. ESPACIO, SALTO o un toque saltan
+(mantenerlo da un salto más alto), A frena y D acelera. El núcleo (`claudio/core.lua`) no usa la API de Luanti:
 el mapa sale de una semilla (Park-Miller) y la física está portada de la versión web,
 escalada a celdas.
 

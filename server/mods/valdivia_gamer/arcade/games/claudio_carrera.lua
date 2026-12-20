@@ -179,8 +179,9 @@ local function draw_lobby(s)
         line(s, "big", "SALA: " .. total .. " JUGADORES", 0xFFE066)
     end
     line(s, "status", "Listos " .. ready .. "/" .. total .. "     " ..
-        (s.ready and "TU: LISTO" or "ESPACIO = estoy listo"), 0xFFFFFF)
-    line(s, "hint", "Meta a " .. FINISH_M .. " m  -  hasta 6 jugadores   |   E = salir", 0x99AACC)
+        (s.ready and "TU: LISTO" or (arcade.key_jump(s) .. " = estoy listo")), 0xFFFFFF)
+    line(s, "hint", arcade.hint_text(s, { pc = "Meta a " .. FINISH_M .. " m, hasta 6 jugadores",
+        touch = "Meta a " .. FINISH_M .. " m" }), 0x99AACC)
 end
 
 -- ------------------------------------------------------------
@@ -303,7 +304,8 @@ local function race_step(s, dtime, pressed, ctrl)
 
     if left > 0 then
         line(s, "big", tostring(math.ceil(left)), 0xFFE066)
-        line(s, "hint", "ESPACIO = saltar   A/D = lento/rapido   |   E = rendirse", 0x99AACC)
+        line(s, "hint", arcade.hint_text(s, { pc = "ESPACIO saltar   A/D lento/rapido",
+            touch = "SALTO o toca = saltar" }), 0x99AACC)
         draw_race(s)
         return
     end
@@ -323,7 +325,7 @@ local function race_step(s, dtime, pressed, ctrl)
         if not s.respawn_at then
             s.respawn_at = t + RESPAWN
             s.falls = s.falls + 1
-            line(s, "big", "CAISTE! vuelves en un segundo", 0xFF6666)
+            line(s, "big", "CAISTE!", 0xFF6666)
         elseif t >= s.respawn_at then
             local p    = core.platform_at(race.world, s.last_ground)
             local best = r.best_x
@@ -371,16 +373,19 @@ local function end_race(race)
         podium[#podium + 1] = i .. ". " .. m.pname .. " " ..
             (m.finish_time and fmt_time(m.finish_time) or (core.meters(m.runner) .. " m"))
     end
-    local podium_txt = table.concat(podium, "    ")
+    local podium_txt = table.concat(podium, "\n")
 
     for _, s in ipairs(list) do
         -- El record de este juego es el mejor tiempo (en decimas, menor gana).
         s.score = s.finish_time and math.max(1, math.floor(s.finish_time * 10 + 0.5)) or 0
-        arcade.game_over(s, s.place == 1 and "GANASTE LA CARRERA!" or
-            ("LUGAR " .. s.place .. " DE " .. #list))
-        local rec = s.rank and ("   NUEVO RECORD #" .. s.rank .. "!") or ""
-        s.screen:line("status", podium_txt .. rec)
-        s.screen:line("hint", "ESPACIO = otra carrera   |   E = salir")
+        local head = s.place == 1 and "GANASTE LA CARRERA!" or
+            ("LUGAR " .. s.place .. " DE " .. #list)
+        arcade.game_over(s, head)
+        s._lines = nil
+        s.screen:line("big", head .. "\n\n" .. podium_txt, 0xFFE066)
+        s.screen:line("status", s.rank and ("NUEVO RECORD #" .. s.rank .. "!") or
+            (s.finish_time and ("Tu tiempo: " .. fmt_time(s.finish_time)) or "No alcanzaste a llegar"))
+        arcade.hint(s, { pc = "ESPACIO = otra carrera", touch = "SALTO = otra carrera" })
     end
 
     local w = list[1]
@@ -453,7 +458,7 @@ arcade.register_game({
     realtime = true,
     w = W, h = H, scale = 1.2,
     panel_w = #COLORS, panel_h = H,
-    hint     = "ESPACIO = listo   |   E = salir",
+    controls = { pc = "ESPACIO = estoy listo", touch = "SALTO o toca = estoy listo" },
     lower_is_better = true,
     restart_delay   = 2,
     format_score = function(score) return fmt_time(score / 10) end,

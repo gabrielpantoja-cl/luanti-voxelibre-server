@@ -200,7 +200,8 @@ arcade.register_game({
     realtime = true,
     w = BW, h = BH, scale = 1.3,
     panel_w = 4, panel_h = 4,
-    hint     = "A/D mover  S bajar  ESPACIO girar  SHIFT soltar  E salir",
+    controls = { pc = "A/D mover  S bajar  ESPACIO girar  SHIFT soltar",
+                 touch = "JOYSTICK mover/bajar  SALTO girar  AGACHAR soltar" },
 
     on_start = function(s)
         s.board = {}

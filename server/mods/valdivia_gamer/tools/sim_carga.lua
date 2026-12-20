@@ -63,6 +63,11 @@ minetest = {
     register_on_dieplayer = function() end,
     register_on_shutdown = function() end,
     register_on_player_hpchange = function() end,
+    register_on_punchplayer = function() end,
+    get_player_window_information = function() return nil end,
+    node_dig = function() return true end,
+    node_punch = function() end,
+    item_place = function(i) return i end,
     registered_chatcommands = reg.commands,
     registered_nodes = setmetatable({}, { __index = function(_, n)
         if n == "air" then return { buildable_to = true } end
@@ -198,6 +203,14 @@ local function new_player(name)
     function p:hud_add(d) self.n = self.n + 1; self.huds[self.n] = d; return self.n end
     function p:hud_change(id, k, v) self.huds[id][k] = v end
     function p:hud_remove(id) self.huds[id] = nil end
+    function p:get_inventory_formspec() return self.inv_fs or "" end
+    function p:set_inventory_formspec(fs) self.inv_fs = fs end
+    function p:get_look_vertical() return 0 end
+    function p:set_look_vertical() end
+    function p:get_physics_override() return {} end
+    function p:set_physics_override() end
+    function p:hud_get_flags() return {} end
+    function p:hud_set_flags() end
     function p:get_player_control() return {} end
     players[name] = p
     return p

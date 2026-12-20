@@ -1,114 +1,82 @@
-# Wetlands
+# Valdivia en Luanti
 
-**A Luanti (Minetest) server with five worlds on a single VPS — for kids, families, and anyone who wants to play.**
+**La ciudad de Valdivia, Chile, construida bloque a bloque a partir de OpenStreetMap. Se puede recorrer, construir y jugar en ella con amigos y en familia.**
 
-> **[Visit our site](https://luanti.gabrielpantoja.cl/) | [Photo gallery](https://luanti.gabrielpantoja.cl/galeria.html)**
-
----
-
-Wetlands hosts **five independent worlds** on one server. Each world has its own game, rules, configuration, and documentation.
-
-See the per-world docs for what each world offers:
-
-| Port | World | Game base | Mode | PvP |
-|------|-------|-----------|------|-----|
-| 30000 | Wetlands | VoxeLibre | Hard survival, compassionate and plant-based | No |
-| 30001 | Valdivia | VoxeLibre + OSM | Exploration/survival | See world rules |
-| 30002 | 67 | Mineclonia | Survival, seed `apple` | Yes |
-| 30003 | CTF | Capture The Flag (rubenwardy) | Team rounds, capture the enemy flag | Yes (team vs team) |
-| 30004 | Plano | Mineclonia | Flat world, creative, building | No |
-
-World-specific content should be confirmed in the corresponding configuration under `server/config/` and in the documentation under `docs/`.
-
-## Wetlands (port 30000) — the family/educational world
-
-The main world (port 30000) is **hard survival** with no PvP. Its design is compassionate and plant-based, but it is not creative mode: players gather resources, craft, take damage, and face hostile mobs at night. Creepers are blocked separately.
-
-### Wetlands-specific philosophy
-
-- **Animal compassion:** the Wetlands rules discourage harming animals.
-- **Plant-based identity:** the server identity and documentation are plant-based; optional legacy replacement/education mods are currently disabled in the authoritative Wetlands configuration.
-- **Controlled adventure:** hostile mobs spawn at night, Creepers are excluded, and PvP is disabled.
-
-## How to join
-
-1. **Install Luanti** for [PC](https://www.luanti.org) or mobile ([Android](https://play.google.com/store/apps/details?id=net.minetest.minetest) / [iOS](https://apps.apple.com/app/minetest/id1190647064)).
-2. **Add our server:**
-   - **Address:** `luanti.gabrielpantoja.cl`
-   - **Port:** `30000` (Wetlands), `30001` (Valdivia), `30002` (67), `30003` (CTF), `30004` (Plano)
-3. **That's it.** Jump in, explore, and create.
-
-## What you can do here (in the Wetlands world, port 30000)
-
-- **Build and explore** within survival limits
-- **Protect wildlife** and collaborate on community projects
-- **Survive the night** without Creepers or PvP
-- **Use the currently enabled tools**, documented in `server/config/luanti-original.conf`
-
-## Worlds
-
-### Wetlands — port `30000`
-
-Main hard-survival world with a compassionate identity. The authoritative settings are in `server/config/luanti-original.conf`; the world's `world.mt` on the VPS can override individual mod switches.
-
-| Feature | Detail |
-|---------|--------|
-| Mode | Hard survival |
-| Damage | On — hostile mobs spawn at night; Creepers excluded |
-| PvP | Disabled |
-| Players | Up to 20 concurrent |
-| Spawn | `655.1,18.5,243.9` |
-| Enabled custom content | `wetlands_newplayer`, `wetlands_no_creeper`, `wetlands_lastpos`, `server_rules`, custom skin support |
-
-### Valdivia — port `30001`
-
-A real-world recreation of Valdivia, Chile, generated from OpenStreetMap data via the [Arnis](https://github.com/luanti-org/arnis) tool. Explore the city's streets, plazas, and rivers as voxels. **Vegan-friendly in spirit (exploración sin combate) pero no es plant-based — sigue siendo VoxeLibre estándar.**
-
-### 67 — port `30002`
-
-[Mineclonia](https://codeberg.org/mineclonia/mineclonia) survival world generated from seed `apple` (Mineclonia's own Minecraft-like terrain generator, `mcl_levelgen`): damage, hunger, hostile mobs at night, PvP, fire and TNT on. Replaced the VoxeLibre world GAELSIN on 2026-12-17.
-
-### CTF — port `30003`
-
-[Capture The Flag](https://github.com/MT-CTF/capturetheflag) by rubenwardy / MT-CTF — its own game, not VoxeLibre. Two teams, rotating maps, rounds start automatically. Came back on 2026-11-15, replacing the flat Mineclonia world "Plano" (which had itself replaced CTF on 2026-09-13).
-
-### Plano — port `30004`
-
-A perfectly flat Mineclonia world for building: endless grass, no trees, caves or villages. Creative mode, no damage, no mobs. Replaced the Mineclonia survival world on 2026-12-17.
-
-## Known bugs
-
-- **Arrows deal damage outside the arena:** bows currently cause damage anywhere on the map, not only inside the PvP arena. Projectile damage restriction is in progress.
-
-## Tech stack
-
-- **Engine**: [Luanti](https://www.luanti.org) 5.16+
-- **Base games**: VoxeLibre (MineClone2) v0.90.1, Mineclonia 0.123.0
-- **Mod language**: Lua
-- **Infrastructure**: Docker Compose on a VPS (Oracle Cloud, ARM aarch64)
-
-## Contributing
-
-This repository is an aggregate distribution containing independently licensed
-games, mods, libraries, and media. Original Wetlands code and documentation are
-provided under the [MIT License](LICENSE) unless a file or subdirectory says
-otherwise. Third-party components and previously licensed material keep their
-own terms; the root MIT license does not relicense them.
-
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for a non-exhaustive list
-of verified principal components and assets still awaiting license/provenance
-verification. Component-level `LICENSE`, `COPYING`, `LEGAL`, README, and
-attribution files remain authoritative.
-
-If you want to contribute:
-
-- **Repository**: [GitHub](https://github.com/gabrielpantoja-cl/luanti-voxelibre-server)
-- **Mods**: `server/mods/` (Lua)
-- **Landing page**: `server/landing-page/` (HTML/CSS/JS)
-- **Docs**: `docs/`
-
-Open an issue or PR — contributions appropriate for a kid-friendly educational server are welcome.
+> **[Sitio web](https://luanti.gabrielpantoja.cl/) | [Galería de fotos](https://luanti.gabrielpantoja.cl/galeria.html)**
+>
+> *A voxel recreation of Valdivia, Chile, generated from real OpenStreetMap data. Free to join on PC and Android.*
 
 ---
 
-**See you in-game.**
+## Cómo entrar
+
+1. **Instala Luanti** (gratis) en el [PC](https://www.luanti.org) (Windows, Linux o Mac) o en [Android](https://play.google.com/store/apps/details?id=net.minetest.minetest).
+2. **Agrega el servidor:**
+   - **Dirección:** `luanti.gabrielpantoja.cl`
+   - **Puerto:** `30001`
+3. Elige un nombre y una contraseña, y apareces en la **Plaza Chile**.
+
+> iPhone y iPad: Luanti no tiene app oficial para iOS. Desde esos equipos todavía no se puede jugar.
+
+## Qué hay en Valdivia
+
+- **La ciudad real:** calles, plazas, edificios y ríos de Valdivia generados con [Arnis](https://github.com/louis-e/arnis) desde OpenStreetMap, a escala 1 bloque = 1 metro. Puedes buscar tu casa, tu colegio o la Costanera.
+- **Cabinas de teletransporte:** cabinas rojas y un guía en el spawn llevan a los lugares conocidos de la ciudad. Desde el inventario se puede volver a **Mi casa**.
+- **Autos y motos:** 10 vehículos para recorrer las calles (Vespa, Escarabajo, DeLorean y más).
+- **Hotel Dreams:** un edificio de 15 pisos con discoteca, cartel directorio y una **sala gamer**.
+- **Consola retro con 10 videojuegos**, entre ellos *Claudio's Game* y la **Carrera Claudio** multijugador (de 2 a 6 jugadores, con `/claudio`), además de Snake, Tetris, Breakout, Pong, 2048, Memoria, Atrapa al Topo y una **Trivia de Valdivia**. Guarda récords para todo el servidor. Se juega con teclado o con los controles táctiles del celular.
+- **Ajedrez gigante y carreras de autos** con largada, checkpoints y tiempos.
+- **Gente en las calles:** transeúntes y NPCs que le dan vida a la ciudad.
+- **Música** en tocadiscos y en la discoteca.
+
+## Reglas de convivencia
+
+- El servidor es **para niños y familias**: hay que ser amable en el chat.
+- **Tus construcciones están protegidas.** Usa un bloque protector, y un carabinero vigila que nadie destruya lo ajeno.
+- No hay explosiones ni incendios.
+- Para hablar con el administrador, escribe `/gabo <mensaje>` en el chat.
+
+## Datos del mundo
+
+| | |
+|---|---|
+| Dirección | `luanti.gabrielpantoja.cl:30001` |
+| Juego base | VoxeLibre (MineClone2) |
+| Mapa | Valdivia pregenerado desde OpenStreetMap (Arnis), `singlenode` |
+| Jugadores | Hasta 20 a la vez |
+| Spawn | Plaza Chile |
+| Configuración | [`server/config/luanti-valdivia.conf`](server/config/luanti-valdivia.conf) |
+| Documentación | [`docs/02-VALDIVIA-30001/`](docs/02-VALDIVIA-30001/) |
+
+## Tecnología
+
+- **Motor:** [Luanti](https://www.luanti.org) 5.18
+- **Juego base:** VoxeLibre (MineClone2) v0.90.1
+- **Mods:** Lua, en `server/mods/` (los de Valdivia empiezan con `valdivia_`)
+- **Infraestructura:** Docker Compose en un VPS (Oracle Cloud, ARM aarch64)
+
+## Contribuir
+
+Este repositorio es una distribución que reúne juegos, mods, bibliotecas y medios
+con licencias independientes. El código y la documentación originales están bajo
+la [licencia MIT](LICENSE), salvo que un archivo o subdirectorio indique otra cosa.
+Los componentes de terceros conservan sus propias licencias; la licencia MIT de la
+raíz no los relicencia.
+
+En [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) hay una lista, no exhaustiva,
+de los componentes principales verificados y de los recursos cuya licencia o
+procedencia aún falta verificar. Los archivos `LICENSE`, `COPYING`, `LEGAL`, README
+y de atribución de cada componente son los que valen.
+
+Para aportar:
+
+- **Repositorio:** [GitHub](https://github.com/gabrielpantoja-cl/luanti-voxelibre-server)
+- **Mods:** `server/mods/` (Lua)
+- **Página web:** `server/landing-page/` (HTML/CSS/JS)
+- **Documentación:** `docs/`
+
+Se reciben issues y PRs que vayan con un servidor educativo para niños.
+
+---
+
+**¡Nos vemos en Valdivia!**

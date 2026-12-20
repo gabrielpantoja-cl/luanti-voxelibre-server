@@ -84,6 +84,12 @@ falta es desplegarlo, migrar los récords y probarlo con una segunda cuenta
       de persecución y confirmar que **no queda ningún huérfano** en el mapa.
       Probar primero con `/policia` (no requiere romper nada).
       → [`policia.md`](policia.md)
+- [ ] **Consola en el celular** (modo inmersivo, menú en el botón INVENTARIO, layout según
+      la pantalla, formspecs horizontales; 2026-12-19, sin desplegar todavía). Probar en un
+      Android: el mundo desaparece al jugar, SALTO o un toque hacen saltar a Claudio, los toques
+      no pican bloques ni llaman al carabinero, INVENTARIO → Apagar devuelve el HUD y el
+      inventario de VoxeLibre, y el menú y los récords se leen sin zoom. Ver
+      `server/mods/valdivia_gamer/README.md`. iPhone queda fuera porque Luanti no tiene cliente iOS.
 - [ ] **`valdivia_gamer`** (consola + máquinas + Carrera Claudio + autos, desplegado
       2026-12-19, récords migrados) — probar en el juego según
       [`sala-gamer.md`](sala-gamer.md). Con una cuenta **no-admin**: la

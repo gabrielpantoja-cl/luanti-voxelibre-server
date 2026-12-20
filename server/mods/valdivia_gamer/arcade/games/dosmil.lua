@@ -134,48 +134,51 @@ local function best_tile(grid)
     return best
 end
 
+-- Horizontal (12.6 x 7.4): tablero a la izquierda, datos y cruceta a la
+-- derecha. Cabe entero en un celular acostado sin que Luanti lo achique.
 local function board_formspec(s, msg)
     local fs = {
-        "formspec_version[4]",
-        "size[9.2,12.4]",
-        "bgcolor[#1b1230;true]",
-        "style_type[label;font=bold]",
-        "label[3.6,0.6;2048]",
-        "style_type[label;font=normal]",
-        "label[0.6,1.2;Puntos: " .. s.score .. "    Mayor ficha: " .. best_tile(s.grid) .. "]",
+        arcade.fs_head(12.6, 7.4, "#1b1230"),
     }
 
+    local T, STEP = 1.5, 1.6
     for y = 1, N do
         for x = 1, N do
             local v  = s.grid[y][x]
-            local px = 0.6 + (x - 1) * 2.0
-            local py = 1.7 + (y - 1) * 2.0
-            fs[#fs + 1] = "box[" .. px .. "," .. py .. ";1.8,1.8;" ..
+            local px = 0.4 + (x - 1) * STEP
+            local py = 0.5 + (y - 1) * STEP
+            fs[#fs + 1] = "box[" .. px .. "," .. py .. ";" .. T .. "," .. T .. ";" ..
                 (TILE_COLOR[v or 0] or "#f0d040") .. "]"
             if v then
                 local digits = #tostring(v)
-                local off    = 0.9 - digits * 0.17
-                fs[#fs + 1] = "style_type[label;font=bold;font_size=*1.4]"
-                fs[#fs + 1] = "label[" .. (px + off) .. "," .. (py + 0.95) ..
+                local off    = T / 2 - digits * 0.15
+                fs[#fs + 1] = "style_type[label;font=bold;font_size=*1.3]"
+                fs[#fs + 1] = "label[" .. (px + off) .. "," .. (py + T / 2) ..
                     ";" .. v .. "]"
                 fs[#fs + 1] = "style_type[label;font=normal;font_size=*1]"
             end
         end
     end
 
+    local rx = 7.0
+    fs[#fs + 1] = "style_type[label;font=bold;font_size=*1.3]"
+    fs[#fs + 1] = "label[" .. rx .. ",0.6;2048]"
+    fs[#fs + 1] = "style_type[label;font=normal;font_size=*1]"
+    fs[#fs + 1] = "label[" .. rx .. ",1.2;Puntos: " .. s.score .. "]"
+    fs[#fs + 1] = "label[" .. rx .. ",1.7;Mayor ficha: " .. best_tile(s.grid) .. "]"
     if msg then
-        fs[#fs + 1] = "style_type[label;font=bold]"
-        fs[#fs + 1] = "label[0.6,10.1;" .. minetest.formspec_escape(msg) .. "]"
-        fs[#fs + 1] = "style_type[label;font=normal]"
+        fs[#fs + 1] = arcade.fs_text(rx - 0.1, 2.0, 5.4, 1.0, msg)
     end
 
     -- Controles en cruz
-    fs[#fs + 1] = "button[3.7,10.5;1.8,0.8;up;Arriba]"
-    fs[#fs + 1] = "button[1.8,11.4;1.8,0.8;left;Izq]"
-    fs[#fs + 1] = "button[3.7,11.4;1.8,0.8;down;Abajo]"
-    fs[#fs + 1] = "button[5.6,11.4;1.8,0.8;right;Der]"
-    fs[#fs + 1] = "button[0.6,10.5;1.8,0.8;new;Reiniciar]"
-    fs[#fs + 1] = "button_exit[6.8,10.5;1.8,0.8;quit;Salir]"
+    fs[#fs + 1] = "style_type[button;font_size=*1.2]"
+    fs[#fs + 1] = "button[8.9,3.1;1.7,1;up;Arriba]"
+    fs[#fs + 1] = "button[7.1,4.2;1.7,1;left;Izq]"
+    fs[#fs + 1] = "button[8.9,4.2;1.7,1;down;Abajo]"
+    fs[#fs + 1] = "button[10.7,4.2;1.7,1;right;Der]"
+    fs[#fs + 1] = "style_type[button;font_size=*1]"
+    fs[#fs + 1] = "button[7.0,5.4;5.3,0.8;new;Reiniciar]"
+    fs[#fs + 1] = arcade.fs_nav(7.0, 6.35, 5.3, 0.8)
     return table.concat(fs)
 end
 

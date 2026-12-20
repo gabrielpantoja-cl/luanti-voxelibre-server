@@ -57,7 +57,7 @@ arcade.register_game({
     desc     = "Come y crece sin chocar",
     realtime = true,
     w = W, h = H, scale = 1.4,
-    hint     = "WASD = mover   |   E = salir",
+    controls = { pc = "WASD = mover", touch = "JOYSTICK = mover" },
 
     on_start = function(s)
         local cx, cy = math.floor(W / 2), math.floor(H / 2)

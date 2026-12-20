@@ -101,7 +101,8 @@ arcade.register_game({
     desc     = "Corre y salta entre plataformas",
     realtime = true,
     w = W, h = H, scale = 1.25,
-    hint     = "ESPACIO = saltar (mantener = mas alto)   A/D = lento/rapido   |   E = salir",
+    controls = { pc = "ESPACIO saltar (mantener = mas alto)   A/D lento/rapido",
+                 touch = "SALTO o toca la pantalla = saltar" },
 
     on_start = function(s)
         s.world  = core.new_world(claudio.new_seed())

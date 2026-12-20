@@ -27,22 +27,22 @@ local function shuffled_deck()
 end
 
 local function card_formspec(s, msg)
+    -- Horizontal (12.6 x 7.4): cartas a la izquierda, datos a la derecha.
+    local rx = 7.4
     local fs = {
-        "formspec_version[4]",
-        "size[8.6,10.6]",
-        "bgcolor[#101a2e;true]",
-        "style_type[label;font=bold]",
-        "label[3.1,0.6;MEMORIA]",
-        "style_type[label;font=normal]",
-        "label[0.6,1.2;Pares: " .. s.found .. "/" .. PAIRS ..
-            "    Intentos: " .. s.tries .. "]",
+        arcade.fs_head(12.6, 7.4, "#101a2e"),
+        "style_type[label;font=bold;font_size=*1.3]",
+        "label[" .. rx .. ",0.6;MEMORIA]",
+        "style_type[label;font=normal;font_size=*1]",
+        "label[" .. rx .. ",1.2;Pares: " .. s.found .. "/" .. PAIRS .. "]",
+        "label[" .. rx .. ",1.7;Intentos: " .. s.tries .. "]",
     }
 
     for i = 1, TOTAL do
         local col = (i - 1) % COLS
         local row = math.floor((i - 1) / COLS)
-        local x   = 0.6 + col * 1.9
-        local y   = 1.7 + row * 1.9
+        local x   = 0.4 + col * 1.7
+        local y   = 0.4 + row * 1.7
         local tex
         if s.matched[i] or s.shown[i] then
             tex = "wetlands_snes_px_" .. s.deck[i] .. ".png"
@@ -51,18 +51,18 @@ local function card_formspec(s, msg)
         end
         if s.matched[i] then
             -- Las encontradas quedan fijas, sin boton (no se pueden volver a tocar)
-            fs[#fs + 1] = "image[" .. x .. "," .. y .. ";1.7,1.7;" .. tex .. "]"
+            fs[#fs + 1] = "image[" .. x .. "," .. y .. ";1.6,1.6;" .. tex .. "]"
         else
-            fs[#fs + 1] = "image_button[" .. x .. "," .. y .. ";1.7,1.7;" ..
+            fs[#fs + 1] = "image_button[" .. x .. "," .. y .. ";1.6,1.6;" ..
                 tex .. ";c" .. i .. ";]"
         end
     end
 
     if msg then
-        fs[#fs + 1] = "label[0.6,9.4;" .. minetest.formspec_escape(msg) .. "]"
+        fs[#fs + 1] = arcade.fs_text(rx - 0.1, 2.1, 5.0, 2.4, msg)
     end
-    fs[#fs + 1] = "button[0.6,9.7;3.5,0.8;new;Nuevo juego]"
-    fs[#fs + 1] = "button_exit[4.5,9.7;3.5,0.8;quit;Salir]"
+    fs[#fs + 1] = "button[" .. rx .. ",5.3;4.8,0.9;new;Nuevo juego]"
+    fs[#fs + 1] = arcade.fs_nav(rx, 6.3, 4.8, 0.8)
     return table.concat(fs)
 end
 

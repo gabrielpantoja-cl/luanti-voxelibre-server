@@ -96,7 +96,7 @@ arcade.register_game({
     desc     = "Rompe los ladrillos con la paleta",
     realtime = true,
     w = W, h = H, scale = 1.4,
-    hint     = "A/D mover  ESPACIO lanzar  E salir",
+    controls = { pc = "A/D mover   ESPACIO lanzar", touch = "JOYSTICK mover   SALTO lanzar" },
 
     on_start = function(s)
         s.bricks = {}

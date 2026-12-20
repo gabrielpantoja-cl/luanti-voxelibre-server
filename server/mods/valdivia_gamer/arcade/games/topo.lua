@@ -36,34 +36,34 @@ local function place_moles(s)
 end
 
 local function board_formspec(s, msg)
+    -- Horizontal (12.4 x 7.4): hoyos a la izquierda, marcador a la derecha.
+    local rx = 7.4
     local fs = {
-        "formspec_version[4]",
-        "size[7.2,9.4]",
-        "bgcolor[#0d001a;true]",
-        "style_type[label;font=bold]",
-        "label[1.9,0.6;ATRAPA AL TOPO]",
-        "style_type[label;font=normal]",
-        "label[0.6,1.25;Puntos: " .. s.score ..
-            "    Tiempo: " .. math.max(0, math.ceil(s.time_left)) .. "s" ..
-            "    Racha: " .. s.combo .. "]",
+        arcade.fs_head(12.4, 7.4, "#0d001a"),
+        "style_type[label;font=bold;font_size=*1.3]",
+        "label[" .. rx .. ",0.6;ATRAPA AL TOPO]",
+        "style_type[label;font=normal;font_size=*1.2]",
+        "label[" .. rx .. ",1.3;Puntos: " .. s.score .. "]",
+        "label[" .. rx .. ",1.9;Tiempo: " .. math.max(0, math.ceil(s.time_left)) .. " s]",
+        "label[" .. rx .. ",2.5;Racha: " .. s.combo .. "]",
+        "style_type[label;font_size=*1]",
     }
     for i = 1, N do
         local col = (i - 1) % 3
         local row = math.floor((i - 1) / 3)
-        local x   = 0.6 + col * 2.0
-        local y   = 1.8 + row * 2.0
+        local x   = 0.4 + col * 2.25
+        local y   = 0.4 + row * 2.25
         local tex = "wetlands_snes_hole.png"
         if s.holes[i] == "normal" then
             tex = "wetlands_snes_mole.png"
         elseif s.holes[i] == "gold" then
             tex = "wetlands_snes_mole_gold.png"
         end
-        fs[#fs + 1] = "image_button[" .. x .. "," .. y .. ";1.8,1.8;" ..
+        fs[#fs + 1] = "image_button[" .. x .. "," .. y .. ";2.1,2.1;" ..
             tex .. ";t" .. i .. ";]"
     end
-    fs[#fs + 1] = "label[0.6,8.1;" ..
-        minetest.formspec_escape(msg or "El dorado vale 3 puntos!") .. "]"
-    fs[#fs + 1] = "button_exit[2.4,8.5;2.4,0.8;quit;Salir]"
+    fs[#fs + 1] = arcade.fs_text(rx - 0.1, 3.0, 4.8, 1.6, msg or "El dorado vale 3 puntos!")
+    fs[#fs + 1] = arcade.fs_nav(rx, 6.3, 4.6, 0.8)
     return table.concat(fs)
 end
 
@@ -72,16 +72,15 @@ local function final_formspec(s)
                 s.score >= 28 and "Muy bien hecho!" or
                 s.score >= 14 and "Buen reflejo, sigue practicando!" or
                 "La proxima lo haras mejor!"
-    return "formspec_version[4]" ..
-        "size[8,5.6]" ..
-        "bgcolor[#0d001a;true]" ..
-        "style_type[label;font=bold]" ..
-        "label[2.6,0.8;TIEMPO AGOTADO]" ..
-        "style_type[label;font=normal]" ..
-        "label[0.6,2.0;Puntos: " .. s.score .. ". " .. minetest.formspec_escape(msg) .. "]" ..
-        "label[0.6,2.7;" .. minetest.formspec_escape(arcade.record_text(s)) .. "]" ..
-        "button[0.6,4.4;3.2,0.8;new;Otra vez]" ..
-        "button_exit[4.2,4.4;3.2,0.8;quit;Cerrar]"
+    return arcade.fs_head(9, 6.2, "#0d001a") ..
+        "style_type[label;font=bold;font_size=*1.3]" ..
+        "label[0.6,0.8;TIEMPO AGOTADO]" ..
+        "style_type[label;font=normal;font_size=*1.2]" ..
+        "label[0.6,1.6;Puntos: " .. s.score .. "]" ..
+        "style_type[label;font_size=*1]" ..
+        arcade.fs_text(0.5, 2.0, 8, 1.8, msg .. "\n" .. arcade.record_text(s)) ..
+        "button[0.6,4.0;7.8,0.9;new;Otra vez]" ..
+        arcade.fs_nav(0.6, 5.1, 7.8, 0.8)
 end
 
 local function reset(s)

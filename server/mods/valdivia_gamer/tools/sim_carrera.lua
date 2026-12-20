@@ -53,6 +53,11 @@ minetest = {
     register_on_dieplayer = function() end,
     register_on_shutdown = function() end,
     register_on_player_hpchange = function() end,
+    register_on_punchplayer = function() end,
+    get_player_window_information = function() return nil end,
+    node_dig = function() return true end,
+    node_punch = function() end,
+    item_place = function(i) return i end,
     register_on_player_receive_fields = function() end,
     register_chatcommand = function(n, d) commands[n] = d end,
     registered_chatcommands = commands,
@@ -78,6 +83,10 @@ local function new_player(name)
     function p:set_physics_override() end
     function p:hud_get_flags() return {} end
     function p:hud_set_flags() end
+    function p:get_inventory_formspec() return self.inv_fs or "" end
+    function p:set_inventory_formspec(fs) self.inv_fs = fs end
+    function p:get_look_vertical() return 0 end
+    function p:set_look_vertical() end
     players[name] = p
     return p
 end
@@ -214,7 +223,8 @@ local best = arcade.best_score("claudio")
 check(best and best.name == "solo" and best.score == s.score, "1P: record guardado en metros")
 local cells = 0
 for _ in pairs(players.solo.huds) do cells = cells + 1 end
-check(cells <= 30 * 15 + 4, "1P: " .. cells .. " elementos HUD (<= 454)")
+-- 30x15 celdas + 4 textos + 1 fondo opaco del modo inmersivo
+check(cells <= 30 * 15 + 5, "1P: " .. cells .. " elementos HUD (<= 455)")
 arcade.stop("solo", true)
 local left = 0
 for _ in pairs(players.solo.huds) do left = left + 1 end
@@ -258,7 +268,7 @@ local places = {}
 for name in pairs(racers) do places[arcade.sessions[name].place] = name end
 check(places[1] and places[2] and places[3] and places[4], "carrera: lugares 1 a 4 sin repetir")
 local winner = arcade.sessions[places[1]]
-check(winner.finish_time and hud_text(places[1], "big") == "GANASTE LA CARRERA!", "carrera: el 1o ve GANASTE")
+check(winner.finish_time and hud_text(places[1], "big"):find("^GANASTE LA CARRERA!") ~= nil, "carrera: el 1o ve GANASTE")
 local rec = arcade.get_scores("claudio_carrera")
 local sorted = true
 for i = 2, #rec do if rec[i].score < rec[i - 1].score then sorted = false end end

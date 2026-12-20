@@ -62,7 +62,7 @@ arcade.register_game({
     desc     = "El duelo original contra la maquina",
     realtime = true,
     w = W, h = H, scale = 1.5,
-    hint     = "W/S mover   |   E = salir",
+    controls = { pc = "W/S = mover", touch = "JOYSTICK arriba/abajo = mover" },
 
     on_start = function(s)
         s.py         = clamp_paddle(math.floor(H / 2) - 1)

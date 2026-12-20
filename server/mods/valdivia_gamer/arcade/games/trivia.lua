@@ -116,25 +116,27 @@ end
 
 local function question_formspec(s)
     local q  = s.qs[s.qi]
+    -- Horizontal (12.6 x 7.4): pregunta arriba (se ajusta sola al ancho) y
+    -- las 4 alternativas en una rejilla de 2 x 2 con botones grandes.
     local fs = {
-        "formspec_version[4]",
-        "size[11,9.2]",
-        "bgcolor[#001a32;true]",
-        "style_type[label;font=bold]",
-        "label[3.6,0.6;TRIVIA DE VALDIVIA]",
-        "style_type[label;font=normal]",
-        "label[0.6,1.25;Pregunta " .. s.qi .. " de " .. #s.qs ..
-            "     Correctas: " .. s.correct .. "     Puntos: " .. s.score .. "]",
-        "style_type[label;font=bold;font_size=*1.1]",
-        "label[0.6,2.1;" .. minetest.formspec_escape(q.q) .. "]",
+        arcade.fs_head(12.6, 7.4, "#001a32"),
+        "style_type[label;font=bold;font_size=*1.2]",
+        "label[0.6,0.55;TRIVIA DE VALDIVIA]",
         "style_type[label;font=normal;font_size=*1]",
+        "label[0.6,1.1;Pregunta " .. s.qi .. " de " .. #s.qs ..
+            "    Correctas: " .. s.correct .. "    Puntos: " .. s.score .. "]",
+        "style_type[textarea;font=bold;font_size=*1.15]",
+        arcade.fs_text(0.5, 1.45, 11.6, 1.4, q.q),
+        "style_type[button;font_size=*1.1]",
     }
     for i, opt in ipairs(q.o) do
-        local y = 2.8 + (i - 1) * 1.1
-        fs[#fs + 1] = "button[0.6," .. y .. ";9.8,0.9;a" .. i .. ";" ..
+        local x = 0.6 + ((i - 1) % 2) * 5.8
+        local y = 3.0 + math.floor((i - 1) / 2) * 1.35
+        fs[#fs + 1] = "button[" .. x .. "," .. y .. ";5.6,1.15;a" .. i .. ";" ..
             minetest.formspec_escape(opt) .. "]"
     end
-    fs[#fs + 1] = "button_exit[4.3,8.1;2.4,0.8;quit;Salir]"
+    fs[#fs + 1] = "style_type[button;font_size=*1]"
+    fs[#fs + 1] = arcade.fs_nav(3.3, 6.2, 6, 0.85)
     return table.concat(fs)
 end
 
@@ -142,16 +144,17 @@ local function feedback_formspec(s, ok, explanation)
     local header = ok and "CORRECTO!" or "INCORRECTO"
     local color  = ok and "#55dd77" or "#ee7755"
     local last   = s.qi > #s.qs
-    return "formspec_version[4]" ..
-        "size[11,5.8]" ..
-        "bgcolor[#001a32;true]" ..
+    return arcade.fs_head(11, 6.2, "#001a32") ..
         "style_type[label;font=bold;font_size=*1.3]" ..
-        "label[0.6,0.9;" .. header .. "]" ..
+        "label[0.6,0.8;" .. header .. "]" ..
         "style_type[label;font=normal;font_size=*1]" ..
-        "box[0.6,1.3;9.8,0.06;" .. color .. "]" ..
-        "label[0.6,2.1;" .. minetest.formspec_escape(explanation) .. "]" ..
-        "label[0.6,3.0;Puntos: " .. s.score .. "]" ..
-        "button[4.3,4.6;2.4,0.8;next;" .. (last and "Resultado" or "Siguiente") .. "]"
+        "box[0.6,1.2;9.8,0.06;" .. color .. "]" ..
+        arcade.fs_text(0.5, 1.45, 10, 1.9, explanation) ..
+        "label[0.6,3.65;Puntos: " .. s.score .. "]" ..
+        "style_type[button;font_size=*1.2]" ..
+        "button[3.3,4.2;4.4,1.1;next;" .. (last and "Resultado" or "Siguiente") .. "]" ..
+        "style_type[button;font_size=*1]" ..
+        arcade.fs_nav(3.3, 5.45, 4.4, 0.6)
 end
 
 local function final_formspec(s)
@@ -161,18 +164,16 @@ local function final_formspec(s)
                   pct >= 70  and "Excelente conocimiento!" or
                   pct >= 40  and "Buen trabajo, sigue aprendiendo!" or
                   "Explora Valdivia y vuelve a intentarlo!"
-    return "formspec_version[4]" ..
-        "size[10,6]" ..
-        "bgcolor[#001a32;true]" ..
-        "style_type[label;font=bold]" ..
-        "label[3.1,0.8;TRIVIA COMPLETADA]" ..
-        "style_type[label;font=normal]" ..
-        "label[0.6,2.0;Respondiste bien " .. s.correct .. " de " .. total ..
-            " (" .. pct .. "%)   Puntos: " .. s.score .. "]" ..
-        "label[0.6,2.7;" .. minetest.formspec_escape(msg) .. "]" ..
-        "label[0.6,3.4;" .. minetest.formspec_escape(arcade.record_text(s)) .. "]" ..
-        "button[0.6,4.8;4.2,0.8;new;Otra ronda]" ..
-        "button_exit[5.2,4.8;4.2,0.8;quit;Cerrar]"
+    return arcade.fs_head(10, 6.4, "#001a32") ..
+        "style_type[label;font=bold;font_size=*1.3]" ..
+        "label[0.6,0.8;TRIVIA COMPLETADA]" ..
+        "style_type[label;font=normal;font_size=*1]" ..
+        "label[0.6,1.6;Respondiste bien " .. s.correct .. " de " .. total ..
+            " (" .. pct .. "%)]" ..
+        "label[0.6,2.1;Puntos: " .. s.score .. "]" ..
+        arcade.fs_text(0.5, 2.45, 9, 1.4, msg .. "\n" .. arcade.record_text(s)) ..
+        "button[0.6,4.1;8.8,0.9;new;Otra ronda]" ..
+        arcade.fs_nav(0.6, 5.2, 8.8, 0.8)
 end
 
 local function reset(s)
