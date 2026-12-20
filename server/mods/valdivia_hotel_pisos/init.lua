@@ -273,7 +273,7 @@ local function cmd_jugador(name, args)
     local sub = args[1]
     if sub == "mio" then
         local n, p = piso_de_jugador(name)
-        if not n then return true, "No tienes piso en el Hotel Dreams. Pidelo con /gabo." end
+        if not n then return true, "No tienes piso en el Hotel Dreams. Pidelo con /admin." end
         local amigos = nombres_amigos(p)
         return true, ("Tu piso: %d. Amigos: %s"):format(n,
             #amigos > 0 and table.concat(amigos, ", ") or "ninguno")

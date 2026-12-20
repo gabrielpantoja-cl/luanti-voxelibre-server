@@ -3,12 +3,12 @@
 -- ============================================================================
 -- NPC guia estatico del spawn de Valdivia (puerto 30001).
 -- Al hacerle click derecho abre un panel para conversar: reglas del servidor,
--- como viajar (cabinas TP) y el aviso de /gabo para pedir ayuda.
+-- como viajar (cabinas TP) y el aviso de /admin para pedir ayuda.
 -- Ademas: mensaje de bienvenida al entrar.
 -- Apropiado para ninos 7+. Idioma: espanol.
 --
 -- 2026-09-10: se quito el QR/enlace de Discord (nadie lo usaba). Discord queda
--- solo para el admin (log de conexiones); los jugadores piden ayuda con /gabo
+-- solo para el admin (log de conexiones); los jugadores piden ayuda con /admin
 -- (mod wetlands_contact), que llega directo al admin por Telegram.
 --
 -- 2026-10-07: el guia ya NO teletransporta. Los viajes son solo con las
@@ -54,7 +54,7 @@ local function enviar_reglas(name)
         "2. No destruyas ni rayes las construcciones de otros (anti-grief).",
         "3. Construye, explora y comparte: la ciudad es de todos.",
         "4. Sin groserias en el chat. Es un espacio para ninos y familias.",
-        "5. Ante dudas o problemas, escribele al admin con /gabo <mensaje>.",
+        "5. Ante dudas o problemas, escribele al admin con /admin <mensaje>.",
         minetest.colorize(C_OK, "Gracias por hacer de Valdivia un lugar amable."),
     }
     for _, linea in ipairs(reglas) do
@@ -77,7 +77,7 @@ local function show_guia(name)
         "label[0.5,3.0;" .. F("Para viajar por la ciudad, busca las") .. "]" ..
         "label[0.5,3.45;" .. F("cabinas TP rojas y haz clic derecho.") .. "]" ..
         "label[0.5,4.2;" .. minetest.colorize(C_INFO,
-            F("¿Necesitas ayuda? Escribe /gabo <mensaje>")) .. "]" ..
+            F("¿Necesitas ayuda? Escribe /admin <mensaje>")) .. "]" ..
         "button_exit[0.5,4.8;7.8,0.8;btn_cerrar;" .. F("Cerrar") .. "]"
     minetest.show_formspec(name, FORM_GUIA, fs)
 end

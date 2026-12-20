@@ -225,13 +225,13 @@ end
 -- limites de frecuencia). Tambien decide a quien se le muestra el anuncio.
 local function has_access(name)
 	if not http or not load_destination() then
-		return false, S("Messages to gabo are not available right now.")
+		return false, S("Messages to the admin are not available right now.")
 	end
 	if not minetest.check_player_privs(name, {shout = true}) then
 		return false, S("You cannot send messages right now.")
 	end
 	if get_mode() == "pausa" then
-		return false, S("Messages to gabo are paused for now. Please try again later.")
+		return false, S("Messages to the admin are paused for now. Please try again later.")
 	end
 	return true
 end
@@ -327,7 +327,7 @@ local function validate_message(name, raw)
 	local clean = normalize(raw)
 	local len = utf8_len(clean)
 	if len < MIN_CHARS then
-		return nil, S("Please write a slightly longer message so gabo can understand it.")
+		return nil, S("Please write a slightly longer message so the admin can understand it.")
 	end
 	if len > MAX_CHARS then
 		return nil, S("Your message has @1 characters; the maximum is @2.", len, MAX_CHARS)
@@ -352,7 +352,7 @@ local function validate_message(name, raw)
 end
 
 local function notify(name, text)
-	minetest.chat_send_player(name, "[gabo] " .. text)
+	minetest.chat_send_player(name, "[admin] " .. text)
 end
 
 -- Lo que recibe el admin en el celular. Sin IP, coordenadas ni datos del
@@ -429,7 +429,7 @@ local function send_message(name, message)
 			storage:set_string("dup:" .. name, message_hash(message) .. ":" .. now)
 			minetest.log("action", "[" .. modname .. "] mensaje de " .. name ..
 				" entregado a " .. dest.name)
-			notify(name, S("Done! Your message will reach gabo. Thank you."))
+			notify(name, S("Done! Your message will reach the admin. Thank you."))
 		else
 			-- El fallo no es culpa del jugador: le devolvemos su turno. El
 			-- limite global se mantiene para no martillar un destino caido.
@@ -449,29 +449,37 @@ local function send_message(name, message)
 	end)
 end
 
-minetest.register_chatcommand("gabo", {
-	params = S("<message>"),
-	description = S("Send a short message to the admin gabo (max. @1 characters)", MAX_CHARS),
-	func = function(name, param)
-		local ok, reason = can_send(name)
-		if not ok then
-			return false, reason
-		end
-		if param:trim() == "" then
-			return true, S("Usage: /gabo <your message>") .. ". " .. safety_text()
-		end
-		local clean, err = validate_message(name, param)
-		if not clean then
-			return false, err
-		end
-		send_message(name, clean)
-		return true, S("Sending your message to gabo...")
-	end,
-})
+-- /admin es el comando que se anuncia; /gabo queda como alias para quien
+-- ya lo conoce. Ambos hacen exactamente lo mismo.
+-- /admin reemplaza al builtin del motor, que respondia "The administrator of
+-- this server is <name>" y revelaba el `name` del servidor.
+local function cmd_send(name, param)
+	local ok, reason = can_send(name)
+	if not ok then
+		return false, reason
+	end
+	if param:trim() == "" then
+		return true, S("Usage: /admin <your message>") .. ". " .. safety_text()
+	end
+	local clean, err = validate_message(name, param)
+	if not clean then
+		return false, err
+	end
+	send_message(name, clean)
+	return true, S("Sending your message to the admin...")
+end
+
+for _, cmd in ipairs({"admin", "gabo"}) do
+	minetest.register_chatcommand(cmd, {
+		params = S("<message>"),
+		description = S("Send a short message to the admin (max. @1 characters)", MAX_CHARS),
+		func = cmd_send,
+	})
+end
 
 -- Las respuestas llegan desde el relay interno. Solo el sidecar consume
 -- getUpdates; cada mundo pide exclusivamente la cola del jugador conectado.
-local REPLY_PREFIX = minetest.colorize("#FFB000", "[gabo]") .. " "
+local REPLY_PREFIX = minetest.colorize("#FFB000", "[admin]") .. " "
 local relay_inflight = {}
 
 local function delivered_key(name)
@@ -609,7 +617,7 @@ local function show_announcement(name)
 	if not player or not announce_enabled() or not has_access(name) then
 		return
 	end
-	local text = S("Type /gabo <message>") .. "\n" ..
+	local text = S("Type /admin <message>") .. "\n" ..
 		S("to write directly to the admin")
 	local base = {
 		type = "text",

@@ -486,7 +486,7 @@ function arcade.start(pname, game_id)
         minetest.log("error", "[" .. modname .. "] on_start " .. game_id ..
             ": " .. tostring(err))
         arcade.stop(pname, true)
-        minetest.chat_send_player(pname, "La consola se trabo. Avisale a gabo con /gabo")
+        minetest.chat_send_player(pname, "La consola se trabo. Avisale al admin con /admin")
         return false
     end
     return true
@@ -592,7 +592,7 @@ minetest.register_globalstep(function(dtime)
                         s.game .. ": " .. tostring(err))
                     arcade.stop(pname, true)
                     minetest.chat_send_player(pname,
-                        "La consola se trabo. Avisale a gabo con /gabo")
+                        "La consola se trabo. Avisale al admin con /admin")
                 elseif s.screen then
                     s.screen:flush()
                 end

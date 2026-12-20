@@ -1,6 +1,6 @@
 # wetlands_contact
 
-`/gabo <mensaje>` para Wetlands (30000), Valdivia (30001), GAELSIN (30002) y Mineclonia (30004): el
+`/admin <mensaje>` (alias `/gabo`) para Wetlands (30000), Valdivia (30001), GAELSIN (30002) y Mineclonia (30004): el
 jugador escribe hasta 300 caracteres y el mod lo envía con un `POST` HTTPS
 asíncrono directo a Telegram o Discord. Wetlands y Valdivia usan **un solo bot
 Telegram**. El sidecar interno `wetlands-contact-relay` es el único consumidor
@@ -35,7 +35,7 @@ Al entrar al mundo, cada jugador que **puede** usar `/gabo` ve durante 60 s,
 abajo a la derecha y parpadeando en amarillo/naranjo:
 
 ```text
-Type /gabo <message>
+Type /admin <message>
 to write directly to the admin
 ```
 
@@ -144,7 +144,7 @@ normal de arranque; los logs de reintento nunca incluyen el token.
 
 | Comando | Priv | Efecto |
 |---|---|---|
-| `/gabo <mensaje>` | `shout` | Envía el mensaje; sin texto muestra uso + aviso de seguridad |
+| `/admin <mensaje>` (alias `/gabo`) | `shout` | Envía el mensaje; sin texto muestra uso + aviso de seguridad |
 | `/gabo_admin estado` | `server` | Modo, anuncio, API HTTP, destino, uso de la última hora |
 | `/gabo_admin pausa` | `server` | Corta los envíos al instante (sin reiniciar) |
 | `/gabo_admin abierto` | `server` | Cualquier jugador con `shout` (valor por defecto) |

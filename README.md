@@ -34,7 +34,7 @@
 - The server is **for kids and families**: be kind in the chat.
 - **Your builds are protected.** Use a protector block, and a police officer (*carabinero*) makes sure nobody destroys other people's work.
 - There are no explosions or fires.
-- To talk to the admin, type `/gabo <message>` in the chat.
+- To talk to the admin, type `/admin <message>` in the chat.
 
 ## World details
 
