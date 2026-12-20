@@ -43,10 +43,13 @@ def save(img, name):
 
 
 def claudio_sprite(d, x, y, color):
-    """Claudio de 5x4 pixeles: cabeza, ojo y patas."""
-    d.rectangle([x, y, x + 4, y + 2], fill=color)
-    d.point((x + 3, y + 1), fill=BLACK)
-    for lx in (x, x + 2, x + 4):
+    """Claudio de frente, 6x4 pixeles: cuerpo, DOS ojos y cuatro patas.
+    (En el juego corre de perfil y por eso ahi tiene un solo ojo; en la
+    pantalla de la maquina mira al jugador.)"""
+    d.rectangle([x, y, x + 5, y + 2], fill=color)
+    d.point((x + 1, y + 1), fill=BLACK)
+    d.point((x + 4, y + 1), fill=BLACK)
+    for lx in (x, x + 2, x + 3, x + 5):
         d.point((lx, y + 3), fill=color)
 
 
@@ -87,7 +90,7 @@ def maq(vid, main, dark, accent):
     d.rectangle([1, 5, 14, 15], fill=SCREEN)
     d.rectangle([2, 13, 6, 14], fill=GRAY)                 # plataformas
     d.rectangle([10, 11, 13, 12], fill=GRAY)
-    claudio_sprite(d, 5, 7, CLAUDIO)
+    claudio_sprite(d, 4, 7, CLAUDIO)
     save(img, "maq_%s_screen.png" % vid)
 
     # icono de inventario: maquina entera en miniatura
