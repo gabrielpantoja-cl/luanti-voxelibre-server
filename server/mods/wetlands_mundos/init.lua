@@ -8,11 +8,11 @@ if port == 30001 then
 end
 
 local MUNDOS = {
-    {port = 30000, host = "luanti.gabrielpantoja.cl", icon = "🌱", name = "Wetlands", purpose = "mundo creativo"},
-    {port = 30001, host = "luanti.gabrielpantoja.cl", icon = "🏙️", name = "Valdivia", purpose = "ciudad para explorar"},
-    {port = 30002, host = "luanti.gabrielpantoja.cl", icon = "🍎", name = "67", purpose = "supervivencia Mineclonia"},
-    {port = 30003, host = "luanti.gabrielpantoja.cl", icon = "🚩", name = "CTF", purpose = "captura la bandera"},
-    {port = 30004, host = "luanti.gabrielpantoja.cl", icon = "🟩", name = "Plano", purpose = "mundo plano para construir"},
+    {port = 30000, icon = "🌱", name = "Wetlands", purpose = "mundo creativo"},
+    {port = 30001, icon = "🏙️", name = "Valdivia", purpose = "ciudad para explorar"},
+    {port = 30002, icon = "🍎", name = "67", purpose = "supervivencia Mineclonia"},
+    {port = 30003, icon = "🚩", name = "CTF", purpose = "captura la bandera"},
+    {port = 30004, icon = "🟩", name = "Plano", purpose = "mundo plano para construir"},
 }
 
 table.sort(MUNDOS, function(a, b)
@@ -24,10 +24,14 @@ local function mundo_texto(mundo)
     local mundo_name = tostring(mundo.name or "Mundo sin nombre")
     local mundo_icon = tostring(mundo.icon or "🌍")
     local mundo_purpose = tostring(mundo.purpose or "un lugar para jugar")
-    local mundo_host = tostring(mundo.host or "luanti.gabrielpantoja.cl")
+    -- El host sale de server_address (override privado de cada mundo, ver
+    -- scripts/build-conf.sh); el repo publico no lo escribe. Sin host, solo puerto.
+    local mundo_host = minetest.settings:get("server_address") or ""
+    local direccion = mundo_host ~= "" and (mundo_host .. ":" .. mundo_port)
+        or ("puerto " .. mundo_port)
 
-    return string.format("%s  %s:%s  •  %s — %s", mundo_icon, mundo_host,
-        mundo_port, mundo_name, mundo_purpose)
+    return string.format("%s  %s  •  %s — %s", mundo_icon, direccion,
+        mundo_name, mundo_purpose)
 end
 
 minetest.register_chatcommand("mundos", {

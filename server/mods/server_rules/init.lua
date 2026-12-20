@@ -218,11 +218,16 @@ minetest.register_chatcommand("ayuda", {
             "Duerme en una cama para establecer tu spawn personal.",
             "Usa /back_to_spawn para teleportarte allí.",
             "",
-            "🌐 Web: https://luanti.gabrielpantoja.cl",
             "💬 Discord: /discord",
             "💚 ¡Diviértete construyendo un mundo compasivo!",
             ""
         }
+
+        -- La web sale de server_url (override privado, ver scripts/build-conf.sh).
+        local web = minetest.settings:get("server_url") or ""
+        if web ~= "" then
+            table.insert(ayuda, #ayuda - 2, "🌐 Web: " .. web)
+        end
 
         for _, linea in ipairs(ayuda) do
             minetest.chat_send_player(name, linea)

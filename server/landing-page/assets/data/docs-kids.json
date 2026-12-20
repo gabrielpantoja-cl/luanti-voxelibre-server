@@ -56,7 +56,7 @@
           "id": "conectar-servidor",
           "title": "🌐 Paso 2: Conectar al servidor",
           "level": 1,
-           "content": "1. Abre Luanti\n2. Clic en **\"Unirse al juego\"**\n3. Dirección: `luanti.gabrielpantoja.cl`\n4. Puerto: `30001`\n5. Clic en **\"Conectar\"**\n\n💡 Esta es la entrada pública de la comunidad. Si es la primera vez, el servidor crea tu cuenta automáticamente cuando eliges nombre y contraseña."
+           "content": "1. Abre Luanti\n2. Clic en **\"Unirse al juego\"**\n3. Dirección: la misma de esta página web (lo que ves en la barra del navegador, sin `https://`)\n4. Puerto: `30001`\n5. Clic en **\"Conectar\"**\n\n💡 Esta es la entrada pública de la comunidad. Si es la primera vez, el servidor crea tu cuenta automáticamente cuando eliges nombre y contraseña."
         },
         {
           "id": "primer-personaje",

@@ -1,6 +1,7 @@
 // ===== MAIN JAVASCRIPT FOR WETLANDS LANDING PAGE =====
 
 document.addEventListener('DOMContentLoaded', function() {
+    fillServerHost();
     initializeAnimations();
     initializeServerInfo();
     initializeCopyFunctionality();
@@ -9,9 +10,20 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeDocumentation();
 });
 
+// ===== SERVER HOST =====
+// Rellena los <code data-host> con el dominio que sirve la página.
+function fillServerHost() {
+    const host = window.location.hostname;
+    if (!host) return;
+    document.querySelectorAll('[data-host]').forEach(function(el) {
+        el.textContent = host;
+    });
+}
+
 // ===== COPY SERVER ADDRESS FUNCTIONALITY =====
 function copyAddress() {
-    const serverAddress = 'luanti.gabrielpantoja.cl';
+    // La dirección es la de esta página (el HTML versionado no la escribe).
+    const serverAddress = window.location.hostname;
     const copyBtn = document.getElementById('copy-address-btn');
     const originalText = copyBtn.textContent;
     
