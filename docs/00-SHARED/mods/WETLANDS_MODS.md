@@ -22,11 +22,10 @@
 | Mod | Purpose |
 |-----|---------|
 | `worldedit` + commands + shortcuts | Building tools |
-| `chess` | In-game chess |
+| `chess` | In-game chess (now the `ajedrez` module of `valdivia_gamer`, Valdivia only) |
 | `celevator` | Elevator system |
 | `automobiles_*` (lib, vespa, beetle, motorcycle, buggy) | Vehicles |
 | `3dforniture` | 3D furniture |
 | `mcl_decor` | Decoration blocks |
-| `broom_racing` | Broom racing minigame |
 | `auto_road_builder` | Road building tool |
 | `halloween_ghost`, `halloween_zombies` | Seasonal (activate in October) |

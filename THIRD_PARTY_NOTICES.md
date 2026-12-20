@@ -36,7 +36,7 @@ single component can contain files under several licenses.
   documentation but is absent from this checkout; its game and recursively
   fetched dependencies must be inventoried from the exact deployed revision.
 - Several mod directories have missing, incomplete, or conflicting top-level
-  notices. For example, `server/mods/chess/` includes a GPL-3.0 license file
+  notices. For example, `server/mods/valdivia_gamer/chess/` includes a GPL-3.0 license file
   while `original-readme.txt` identifies the original release as WTFPL, and
   `server/mods/automobiles_pck/` contains an MIT `LICENSE` while adaptation
   documentation records GPL-3.0 terms for modifications. These require

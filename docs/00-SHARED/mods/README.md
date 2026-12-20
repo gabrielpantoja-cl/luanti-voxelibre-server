@@ -50,7 +50,7 @@ Los mods desarrollados por nosotros resuelven problemas que los mods genéricos 
 - **`voxelibre_protection`**: Sistema de protección compatible con VoxeLibre
 - **`auto_road_builder`**: Herramienta de construcción colaborativa
 - **`wetlands-music`**: Música personalizada con mensajes educativos
-- **`broom_racing`**: Eventos educativos y divertidos sin violencia
+- **`valdivia_gamer`**: Videojuegos de Valdivia (arcade, Carrera Claudio, carreras de autos); reemplazó a `broom_racing`
 
 ---
 
@@ -190,7 +190,7 @@ Estos mods fueron creados específicamente para el servidor Wetlands y reflejan 
 | **`voxelibre_protection`** | 1.1.0 | Gabriel Pantoja | Sistema de protección de áreas (**obsoleto** — reemplazado por `protector`) | [Ver README](../../server/mods/voxelibre_protection/README.md) |
 | **`auto_road_builder`** | 1.2.0 | Gabriel Pantoja | Construcción automática de carreteras | [Ver README](../../server/mods/auto_road_builder/README.md) |
 | **`wetlands-music`** | 2.1.0 | Gabriel Pantoja | Discos de música personalizados | [Ver README](../../server/mods/wetlands-music/README.md) |
-| **`broom_racing`** | 1.0.0 | Wetlands Team | Sistema de carreras de escobas | [Ver README](../../server/mods/broom_racing/README.md) |
+| **`valdivia_gamer`** | 1.0 | Gabriel Pantoja | Videojuegos de Valdivia: arcade, Carrera Claudio, ajedrez, carreras de autos (absorbe `wetlands_snes`, `valdivia_juegos_muerte`, `chess`, `broom_racing`) | [Ver README](../../server/mods/valdivia_gamer/README.md) |
 | **`halloween_ghost`** | 1.0 | Wetlands Team | Evento temporal Halloween | [Ver README](../../server/mods/halloween_ghost/README.md) |
 | **`halloween_zombies`** | 1.0 | Wetlands Team | Zombies pacíficos para Halloween | [Ver README](../../server/mods/halloween_zombies/README.md) |
 | **`wetlands_christmas`** | 1.0 | Wetlands Team | Decoraciones navideñas | [Ver README](../../server/mods/wetlands_christmas/README.md) |
@@ -230,7 +230,7 @@ Estos mods fueron descargados e instalados desde ContentDB, GitHub u otras fuent
 | **`worldedit_commands`** | ContentDB | Comandos de WorldEdit | Ver README del mod |
 | **`worldedit_gui`** | ContentDB | GUI de WorldEdit | Ver README del mod |
 | **`worldedit_shortcommands`** | ContentDB | Comandos cortos de WorldEdit | Ver README del mod |
-| **`chess`** | [ContentDB](https://content.luanti.org/packages/Chess/) | Juego de ajedrez | [Ver doc](../mods/CHESS_MOD.md) |
+| **`chess`** | [ContentDB](https://content.luanti.org/packages/Chess/) | Juego de ajedrez (ahora módulo `ajedrez` de `valdivia_gamer`) | [Ver doc](../mods/CHESS_MOD.md) |
 | **`celevator`** | [ContentDB](https://content.luanti.org/packages/celevator/) | Ascensores avanzados | Ver README del mod |
 | **`realtime_elevator`** | [ContentDB](https://content.luanti.org/packages/realtime_elevator/) | Ascensores en tiempo real | [Ver README](../../server/mods/realtime_elevator/README.md) |
 | **`automobiles_pck`** | Adaptado para VoxeLibre | Vehículos sostenibles | [Ver README](../../server/mods/automobiles_pck/README_WETLANDS.md) |
@@ -274,10 +274,9 @@ wetlands-music
   ├─> mcl_jukebox (base)
   └─> mcl_core (base)
 
-broom_racing
-  ├─> mcl_core (base)
-  ├─> mcl_mobitems (base)
-  └─> mcl_dye (base)
+valdivia_gamer
+  ├─> mcl_core, mcl_dye, mcl_chests (base, opcionales)
+  └─> automobiles_lib (opcional: carreras de autos)
 
 vegan_food (tercero)
   ├─> mcl_core (base)
@@ -336,8 +335,6 @@ mcl_core (base) - para bloques
 #### 4. Sistema de Eventos
 
 ```
-broom_racing (nuestro)
-    ↓ usa
 halloween_ghost (nuestro) - eventos temporales
     ↓ usa
 halloween_zombies (nuestro) - eventos temporales
@@ -366,7 +363,7 @@ Cada mod desarrollado por nosotros tiene su propia documentación en su carpeta:
 ### Mods con Documentación Completa
 
 - ✅ **`auto_road_builder`**: [README.md](../../server/mods/auto_road_builder/README.md)
-- ✅ **`broom_racing`**: [README.md](../../server/mods/broom_racing/README.md)
+- ✅ **`valdivia_gamer`**: [README.md](../../server/mods/valdivia_gamer/README.md)
 - ✅ **`voxelibre_protection`**: [README.md](../../server/mods/voxelibre_protection/README.md) + [docs/](../../server/mods/voxelibre_protection/docs/)
 - ✅ **`wetlands-music`**: [README.md](../../server/mods/wetlands-music/README.md)
 - ✅ **`halloween_ghost`**: [README.md](../../server/mods/halloween_ghost/README.md)

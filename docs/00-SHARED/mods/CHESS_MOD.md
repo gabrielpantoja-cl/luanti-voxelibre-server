@@ -1,5 +1,10 @@
 # Chess Mod Documentation
 
+> **Desde 2026-12-19 el ajedrez es el módulo `ajedrez` de `valdivia_gamer`**
+> (`server/mods/valdivia_gamer/chess/`) y se carga solo en Valdivia. Ya no existe
+> `server/mods/chess/` ni `load_mod_chess`: se apaga con `valdivia_gamer_ajedrez = false`.
+> Los nodos conservan sus nombres `chess:*`.
+
 ## Overview
 
 El mod de ajedrez permite a los jugadores jugar ajedrez en un tablero real dentro del mundo de Wetlands. Este es un mod comunitario perfecto para promover el pensamiento estratégico y la socialización entre jugadores.
@@ -158,7 +163,7 @@ optional_depends = mcl_core, default
 ## Archivos del Mod
 
 ```
-server/mods/chess/
+server/mods/valdivia_gamer/chess/
 ├── init.lua              # Lógica principal (tablero, spawn block)
 ├── pieces.lua            # Definiciones de todas las piezas
 ├── rules.lua             # Sistema de reglas (vacío actualmente)

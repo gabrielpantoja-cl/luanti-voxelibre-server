@@ -129,7 +129,7 @@ store node names + `param2`, not cids; and the backup has to live in the world d
 (`worldpath/<mod>_state.json`), because the built nodes survive a restart while in-RAM state
 doesn't — otherwise a restart orphans the structure with no way to remove it. RLE over
 (name, param2) keeps it small: a 65×9×65 region of city terrain compressed to ~1500 runs.
-See `server/mods/valdivia_juegos_muerte/`.
+See `server/mods/valdivia_gamer/juegos_muerte.lua` (formerly the `valdivia_juegos_muerte` mod).
 
 ## `diggable = false` is silently ignored in VoxeLibre
 VoxeLibre's `_mcl_autogroup` rewrites **every** node on load and sets `diggable = true` unless the node is in group `unbreakable` or `indestructible` (or is a liquid). A node with only `diggable = false` **can be dug by any player** — found 2026-10-07 when players broke `valdivia_cabina` cabins. For a truly indestructible node use:

@@ -127,7 +127,7 @@ Para crear texturas rápidas, puedes usar:
 El mod está diseñado para trabajar en conjunto con:
 
 - **halloween_ghost**: Fantasmas amigables que sueltan regalos
-- **broom_racing**: Sistema de escobas voladoras y carreras mágicas
+- ~~broom_racing~~: retirado el 2026-12-19; las carreras ahora son de autos (`valdivia_gamer`)
 
 Todos los mods de Halloween comparten:
 - Modo pacífico (sin daño real)
