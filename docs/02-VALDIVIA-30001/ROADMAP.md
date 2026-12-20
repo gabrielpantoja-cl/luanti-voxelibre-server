@@ -84,9 +84,9 @@ falta es desplegarlo, migrar los récords y probarlo con una segunda cuenta
       de persecución y confirmar que **no queda ningún huérfano** en el mapa.
       Probar primero con `/policia` (no requiere romper nada).
       → [`policia.md`](policia.md)
-- [ ] **`valdivia_gamer`** (consola + máquinas + Carrera Claudio + autos, 2026-12-19)
-      — desplegar siguiendo [`sala-gamer.md`](sala-gamer.md) (migración de récords
-      offline y `world.mt` **antes** de reiniciar). Con una cuenta **no-admin**: la
+- [ ] **`valdivia_gamer`** (consola + máquinas + Carrera Claudio + autos, desplegado
+      2026-12-19, récords migrados) — probar en el juego según
+      [`sala-gamer.md`](sala-gamer.md). Con una cuenta **no-admin**: la
       consola vieja abre el menú (alias), los récords viejos están en la tabla,
       Claudio 1P, Carrera Claudio con 2 cuentas, Atrapa al Topo y Trivia sin pisarse
       entre dos jugadores, y una pista de autos con 2 checkpoints.
@@ -270,7 +270,7 @@ _Nada de esta sección es prioridad hasta cerrar la sección 0._
 
 | Fecha | Qué |
 |-------|-----|
-| 2026-12-19 | `valdivia_gamer`: un solo mod para los videojuegos (absorbe `wetlands_snes`, `valdivia_juegos_muerte`, `chess`, `broom_racing`). Nuevo: Claudio's Game portado de la web y **Carrera Claudio** de 2 a 6 jugadores con colores, máquinas arcade, tablero de récords y carreras de autos con postes. Probado headless en Lua 5.5 y LuaJIT 2.1 (falta desplegar) → [`sala-gamer.md`](sala-gamer.md) |
+| 2026-12-19 | `valdivia_gamer`: un solo mod para los videojuegos (absorbe `wetlands_snes`, `valdivia_juegos_muerte`, `chess`, `broom_racing`). Nuevo: Claudio's Game portado de la web y **Carrera Claudio** de 2 a 6 jugadores con colores, máquinas arcade, tablero de récords y carreras de autos con postes. Probado headless en Lua 5.5 y LuaJIT 2.1; desplegado el 2026-12-19 con los 6 récords de la consola migrados → [`sala-gamer.md`](sala-gamer.md) |
 | 2026-10-30 | Transeúntes (`valdivia_transeuntes`): gente que camina por las calles, sembrada sola alrededor de cada jugador y borrada al alejarse; sigue la calle por sondeo (sin pathfinding) usando el cielo abierto para no entrar a las casas → [`transeuntes.md`](transeuntes.md) |
 | 2026-10-30 | Carabinero anti-grief (`valdivia_policia`): persigue y dispara con ballesta a quien agrede un área protegida ajena; no letal por defecto → [`policia.md`](policia.md) |
 | 2026-10-28 | Consola SNES decorativa con dos mini-juegos (Atrapa al Topo + Trivia de Valdivia), desplegada y activa en el `world.mt` |
