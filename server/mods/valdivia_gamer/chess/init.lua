@@ -197,7 +197,7 @@ minetest.register_node(":chess:board_white",{
 			  description = "White Chess Board Piece",
 			  tiles = {"chess_board_white.png"},
 			  inventory_image = "chess_board_white.png",
-			  groups = {indestructable, not_in_creative_inventory=1},
+			  groups = {unbreakable = 1, indestructible = 1, unmovable_by_piston = 1, not_in_creative_inventory = 1},
 })
 
 --Register the Board Blocks: black
@@ -205,14 +205,14 @@ minetest.register_node(":chess:board_black",{
 			  description = "Black Chess Board Piece",
 			  tiles = {"chess_board_black.png"},
 			  inventory_image = "chess_board_black.png",
-			  groups = {indestructable, not_in_creative_inventory=1},
+			  groups = {unbreakable = 1, indestructible = 1, unmovable_by_piston = 1, not_in_creative_inventory = 1},
 })
 
 minetest.register_node(":chess:border",{
 			  description = "Black Chess Board Piece",
 			  tiles = {"chess_board_black.png", "chess_board_black.png", "chess_board_black.png^chess_border_side.png"},
 			  inventory_image = "chess_board_black.png",
-			  groups = {indestructable, not_in_creative_inventory=1},
+			  groups = {unbreakable = 1, indestructible = 1, unmovable_by_piston = 1, not_in_creative_inventory = 1},
 })
 
 for iii = innerSize, 1, -1 do
@@ -221,7 +221,7 @@ for iii = innerSize, 1, -1 do
 			     tiles = {"chess_board_black.png^chess_border_" .. letters[iii] .. ".png", "chess_board_black.png", "chess_board_black.png^chess_border_side.png"},
 			     inventory_image = "chess_board_white.png",
 			     paramtype2 = "facedir",
-			     groups = {indestructable, not_in_creative_inventory=1},
+			     groups = {unbreakable = 1, indestructible = 1, unmovable_by_piston = 1, not_in_creative_inventory = 1},
    })
 
    minetest.register_node(":chess:border_" .. iii,{
@@ -229,7 +229,7 @@ for iii = innerSize, 1, -1 do
 			     tiles = {"chess_board_black.png^chess_border_" .. iii .. ".png", "chess_board_black.png", "chess_board_black.png^chess_border_side.png"},
 			     inventory_image = "chess_board_white.png",
 			     paramtype2 = "facedir",
-			     groups = {indestructable, not_in_creative_inventory=1},
+			     groups = {unbreakable = 1, indestructible = 1, unmovable_by_piston = 1, not_in_creative_inventory = 1},
    })
 end
 

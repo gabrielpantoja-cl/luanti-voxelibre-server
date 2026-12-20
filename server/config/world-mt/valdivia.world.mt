@@ -67,7 +67,7 @@ load_mod_valdivia_spawn_fix = true
 load_mod_valdivia_utils = true
 load_mod_valdivia_home = true
 load_mod_valdivia_cabina = true
-load_mod_wetlands_snes = true
+load_mod_wetlands_snes = false
 load_mod_valdivia_brujula = true
 load_mod_3dforniture = true
 
@@ -78,6 +78,7 @@ load_mod_valdivia_transeuntes = true
 load_mod_valdivia_halloween = true
 load_mod_celevator = true
 load_mod_valdivia_hotel_cartel = true
-load_mod_valdivia_juegos_muerte = true
+load_mod_valdivia_juegos_muerte = false
 load_mod_valdivia_scp096 = true
 load_mod_valdivia_hotel_pisos = true
+load_mod_valdivia_gamer = true
