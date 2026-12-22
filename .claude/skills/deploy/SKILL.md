@@ -1,7 +1,7 @@
 ---
 name: deploy
 description: "Desplegar a producción en el VPS: push, pull, reinicio del mundo y verificación. Usar con /deploy cuando Gabriel diga \"sube esto al server\", \"despliega\" o \"actualiza Valdivia\"."
-argument-hint: "[original|valdivia|67|ctf|plano]"
+argument-hint: "[original|valdivia|67|ctf|plano|mundo6]"
 disable-model-invocation: true
 ---
 
@@ -17,6 +17,7 @@ disable-model-invocation: true
 | 67 | `luanti-67` | `luanti-67-server` | 30002 | `luanti-67.conf` |
 | ctf | `luanti-ctf` | `luanti-ctf-server` | 30003 | `luanti-ctf.conf` |
 | plano | `luanti-plano` | `luanti-plano-server` | 30004 | `luanti-plano.conf` |
+| mundo6 | `luanti-mundo6` | `luanti-mundo6-server` | 30005 | `luanti-mundo6.conf` |
 
 ## 1. Pre-flight local
 

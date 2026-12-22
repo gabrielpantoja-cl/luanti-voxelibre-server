@@ -13,6 +13,7 @@ local MUNDOS = {
     {port = 30002, icon = "🍎", name = "67", purpose = "supervivencia Mineclonia"},
     {port = 30003, icon = "🚩", name = "CTF", purpose = "captura la bandera"},
     {port = 30004, icon = "🟩", name = "Plano", purpose = "mundo plano para construir"},
+    {port = 30005, icon = "🧱", name = "Mundo6", purpose = "mundo Mineclonia"},
 }
 
 table.sort(MUNDOS, function(a, b)

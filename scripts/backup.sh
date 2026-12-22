@@ -1,5 +1,5 @@
 #!/bin/bash
-# Backup de 4 mundos Luanti: original (Wetlands, ex "world"), valdivia, 67 (ex gaelsin), plano (ex mineclonia).
+# Backup de 5 mundos Luanti (incluye mundo6): original (Wetlands, ex "world"), valdivia, 67 (ex gaelsin), plano (ex mineclonia).
 # "ctf" (30003) queda fuera a proposito: backend=dummy, no guarda terreno (antes "plano", excluido 2026-10-08).
 # Hace snapshot consistente de SQLite con `sqlite3 .backup`, copia el resto
 # con rsync excluyendo basura, y comprime el staging a tar.gz.
@@ -10,7 +10,7 @@ BACKUP_DIR="/backups"
 WORLD_DIR="/worlds"
 DATE=$(date +%Y%m%d-%H%M%S)
 BACKUP_NAME="luanti_worlds_backup_${DATE}"
-WORLDS="original valdivia 67 plano"
+WORLDS="original valdivia 67 plano mundo6"
 MAX_BACKUPS=8
 
 mkdir -p "$BACKUP_DIR"

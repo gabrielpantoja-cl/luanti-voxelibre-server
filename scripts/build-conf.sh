@@ -13,7 +13,7 @@
 # ajenos y pruebas locales funcionan igual). Plantilla del override en
 # server/config/private.example/.
 #
-# Uso: scripts/build-conf.sh [mundo ...]   (por defecto los 5)
+# Uso: scripts/build-conf.sh [mundo ...]   (por defecto los 6)
 
 set -euo pipefail
 
@@ -22,7 +22,7 @@ cd "$(dirname "$0")/.."
 CONFIG_DIR="server/config"
 PRIVATE_DIR="$CONFIG_DIR/private"
 OUT_DIR="$CONFIG_DIR/generated"
-ALL_WORLDS="original valdivia 67 ctf plano"
+ALL_WORLDS="original valdivia 67 ctf plano mundo6"
 
 worlds="${*:-$ALL_WORLDS}"
 

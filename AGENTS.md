@@ -17,12 +17,12 @@ This repo (`luanti-voxelibre-server`) owns **all** Luanti code, config, mods, la
 ## Key Technologies
 
 - **Runtime**: Docker Compose v2 (`docker compose`) on the VPS. Docker Compose v1 (`docker-compose`) may still be available locally; they are interchangeable here.
-- **Container image**: `linuxserver/luanti:5.18.0-ls52` (Luanti 5.18.0), **pinned by tag** in all 5 `luanti-*` services — never `:latest`. Upgrade/rollback procedure: `docs/00-SHARED/operations/LUANTI_VERSION_UPGRADE.md`. Inside the container, the server user is `abc`. The image's default UID is 911, but `docker-compose.yml` overrides it via `PUID=1000 PGID=1000`, so files written by the container land on the host as UID 1000. On the Oracle VPS, UID 1000 is the `opc` account; the human SSH user (`<VPS_USER>`) has a different UID, so files created by the container are **not readable** by it unless permissions allow group/other access — and the container often creates dirs as `0700`, blocking `git pull`.
+- **Container image**: `linuxserver/luanti:5.18.0-ls52` (Luanti 5.18.0), **pinned by tag** in all 6 `luanti-*` services — never `:latest`. Upgrade/rollback procedure: `docs/00-SHARED/operations/LUANTI_VERSION_UPGRADE.md`. Inside the container, the server user is `abc`. The image's default UID is 911, but `docker-compose.yml` overrides it via `PUID=1000 PGID=1000`, so files written by the container land on the host as UID 1000. On the Oracle VPS, UID 1000 is the `opc` account; the human SSH user (`<VPS_USER>`) has a different UID, so files created by the container are **not readable** by it unless permissions allow group/other access — and the container often creates dirs as `0700`, blocking `git pull`.
 - **Base game**: VoxeLibre (MineClone2) v0.90.1 at `server/games/mineclone2/`.
 - **Mod language**: Lua. No build system, no package manager, no tests — changes are validated by running the server and playing.
 - **VPS**: Oracle Cloud Free Tier, ARM aarch64. SSH as `<VPS_USER>@<VPS_IP>` (a working SSH config / default key is assumed).
 - **Deployment**: manual `git pull` on the VPS. There are **no GitHub Actions workflows** in this repo.
-- **Ports**: 30000/UDP (Wetlands), 30001/UDP (Valdivia), 30002/UDP (67), 30003/UDP (CTF), 30004/UDP (Plano), 80/443 (landing page via nginx on the VPS).
+- **Ports**: 30000/UDP (Wetlands), 30001/UDP (Valdivia), 30002/UDP (67), 30003/UDP (CTF), 30004/UDP (Plano), 30005/UDP (mundo6), 80/443 (landing page via nginx on the VPS).
 - **UI language**: Spanish.
 
 ## File Structure
@@ -120,6 +120,7 @@ Loaded on demand from `.claude/rules/` (by path). Read [`VOXELIBRE_PITFALLS.md`]
 | 67 | `luanti-67-server` | 30002/UDP | `luanti-67.conf` | Mineclonia (no es VoxeLibre) **supervivencia** desde 2026-12-17: semilla `apple`, `singlenode` → `mcl_levelgen` (terreno Minecraft-fiel), daño, mobs hostiles de noche, PvP, fuego y TNT activos. Reemplazó a GAELSIN (VoxeLibre, archivado en el VPS como `server/worlds/gaelsin_OLD-20261217`). Mods: `wetlands_mundos`, `wetlands_mineclonia_fixes`, `wetlands_contact`, `valdivia_aviso_entrada`. Setup: `scripts/setup-mineclonia-world.sh 67`. Ver `docs/03-67-30002/README.md`. |
 | CTF | `luanti-ctf-server` | 30003/UDP | `luanti-ctf.conf` | Capture The Flag de rubenwardy (`MT-CTF/capturetheflag`, **no es VoxeLibre**): dos equipos, rondas automáticas, mapas rotativos; `singlenode` + `backend = dummy`. El juego se clona **solo en el VPS** (`server/games/capturetheflag`, gitignored). Volvió el 2026-11-15 reemplazando a "Plano". Ver `docs/04-CTF-30003/index.md`. |
 | Plano | `luanti-plano-server` | 30004/UDP | `luanti-plano.conf` | Mineclonia **totalmente plano, creativo sin daño**, para construir, desde 2026-12-17 (mundo nuevo). Misma receta flat del Plano retirado del 30003, más `mcl_villages_village_chance = 0` (sin aldeas: el generador clásico de `mcl_villages` ignora `nodecorations`). Reemplazó a Mineclonia supervivencia (`world16`, archivado en el VPS como `server/worlds/mineclonia_OLD-20261217`). Mismos 4 mods que 67. Setup: `scripts/setup-mineclonia-world.sh plano`. Ver `docs/05-PLANO-30004/README.md`. |
+| mundo6 | `luanti-mundo6-server` | 30005/UDP | `luanti-mundo6.conf` | Mineclonia importado desde una tablet (no se genera en el servidor). En preparación desde 2026-12-21, sin desplegar. Ver `docs/06-MUNDO6-30005/README.md`. |
 
 All containers share `server/games/` and `server/mods/`. Valdivia uses `singlenode` with a pre-generated `map.sqlite` (~420 MB, not in git); 67 and Plano share the Mineclonia game in `server/games/mineclonia/` (committed); their worlds need a `world.mt` before the first start (`scripts/setup-mineclonia-world.sh`). CTF's game is **not in git**: it is cloned with submodules on the VPS into `server/games/capturetheflag` (UID 1000 there: clone in `/tmp`, `sudo mv`). `wetlands_flatworld`, `wetlands_ctf` and `ctf_guns` are vestigial and **not loaded**.
 
@@ -131,7 +132,7 @@ Claude Code is the main engine, opencode the fallback. `.claude/` is canonical (
 
 ## Documentation index
 
-- `docs/<NN-WORLD-PORT>/` per world (`01-ORIGINAL-30000`, `02-VALDIVIA-30001`, `03-67-30002`, `04-CTF-30003`, `05-PLANO-30004`), each with its `ROADMAP.md`; cross-world priorities in the root `ROADMAP.md`. Retired: `03-GAELSIN-30002`, `04-PLANO-30003`, `05-MINECLONIA-30004`.
+- `docs/<NN-WORLD-PORT>/` per world (`01-ORIGINAL-30000`, `02-VALDIVIA-30001`, `03-67-30002`, `04-CTF-30003`, `05-PLANO-30004`, `06-MUNDO6-30005`), each with its `ROADMAP.md`; cross-world priorities in the root `ROADMAP.md`. Retired: `03-GAELSIN-30002`, `04-PLANO-30003`, `05-MINECLONIA-30004`.
 - `docs/00-SHARED/config/` configuration, `admin/` commands and skins, `operations/` (VPS pull, backups, version upgrade, rollback), `mods/` modding guides, `web/` landing page.
 - **Never** leave manual `.sqlite` copies inside `server/worlds/` (they inflate every backup).
 - `docs/02-VALDIVIA-30001/operations/SERVER_LIST_DUPLICATE_BUG.md`: the image hardcodes `--port 30000`; affects any world on another port.

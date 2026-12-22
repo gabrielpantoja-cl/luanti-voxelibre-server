@@ -13,6 +13,7 @@ Este documento cubre las prioridades **transversales** del servidor (operaciones
 | 67 | 30002 | Mineclonia 0.123.0 | Supervivencia, semilla `apple`, PvP, fuego y TNT (reemplazó a GAELSIN el 2026-12-17) |
 | CTF | 30003 | Capture The Flag (rubenwardy) | Capturar la bandera con bots; volvió el 2026-11-15 reemplazando a Plano |
 | Plano | 30004 | Mineclonia 0.123.0 | Mundo plano creativo para construir (reemplazó a Mineclonia supervivencia el 2026-12-17) |
+| mundo6 | 30005 | Mineclonia | Importado desde tablet; en preparación |
 
 Los valores operativos deben verificarse primero en `server/config/luanti-<mundo>.conf` y, para mods, en el `world.mt` autoritativo de cada mundo en el VPS.
 
@@ -25,6 +26,7 @@ Los valores operativos deben verificarse primero en `server/config/luanti-<mundo
 | 67 (30002) | [`docs/03-67-30002/ROADMAP.md`](docs/03-67-30002/ROADMAP.md) |
 | CTF (30003) | [`docs/04-CTF-30003/ROADMAP.md`](docs/04-CTF-30003/ROADMAP.md) |
 | Plano (30004) | [`docs/05-PLANO-30004/ROADMAP.md`](docs/05-PLANO-30004/ROADMAP.md) |
+| mundo6 (30005) | [`docs/06-MUNDO6-30005/ROADMAP.md`](docs/06-MUNDO6-30005/ROADMAP.md) |
 
 Formato común: `Última revisión`, convención `[ ]`/`[~]`/`[x]` y secciones **1. Verificar en el juego**, **2. Decisiones pendientes**, **3. Deuda técnica y limpieza**, **4. Contenido y experiencia**, más una tabla **Hecho recientemente**. Una sección sin tareas se deja con _Sin pendientes._ en vez de borrarla.
 

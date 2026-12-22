@@ -4,6 +4,7 @@ paths:
   - "server/games/mineclonia/**"
   - "server/config/luanti-67.conf"
   - "server/config/luanti-plano.conf"
+  - "server/config/luanti-mundo6.conf"
 ---
 
 # Mineclonia (mundos 67 y Plano)

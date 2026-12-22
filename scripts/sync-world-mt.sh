@@ -14,7 +14,7 @@ set -euo pipefail
 : "${VPS_HOST:?falta VPS_HOST (source .env)}"
 
 WORLDS=("$@")
-[ ${#WORLDS[@]} -eq 0 ] && WORLDS=(original valdivia 67 ctf plano)
+[ ${#WORLDS[@]} -eq 0 ] && WORLDS=(original valdivia 67 ctf plano mundo6)
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$ROOT/server/config/world-mt"

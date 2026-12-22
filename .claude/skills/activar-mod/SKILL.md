@@ -1,7 +1,7 @@
 ---
 name: activar-mod
 description: "Activar o desactivar un mod en un mundo de producción (.conf + world.mt en el VPS + reinicio + confirmación + espejo). Usar con /activar-mod cuando Gabriel diga \"activa/apaga tal mod en Valdivia\"."
-argument-hint: "<mod> <original|valdivia|67|ctf|plano> [on|off]"
+argument-hint: "<mod> <original|valdivia|67|ctf|plano|mundo6> [on|off]"
 disable-model-invocation: true
 ---
 
