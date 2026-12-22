@@ -1,0 +1,13 @@
+enable_damage = false
+creative_mode = true
+mod_storage_backend = sqlite3
+auth_backend = sqlite3
+backend = sqlite3
+player_backend = sqlite3
+gameid = mineclonia
+world_name = mundo6
+server_announce = false
+load_mod_wetlands_mundos = true
+load_mod_wetlands_mineclonia_fixes = true
+load_mod_wetlands_contact = true
+load_mod_valdivia_aviso_entrada = true

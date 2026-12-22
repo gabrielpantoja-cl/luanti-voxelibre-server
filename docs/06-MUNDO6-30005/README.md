@@ -3,7 +3,7 @@
 Mineclonia. El mundo se creó en una tablet y se importa: **nunca se genera en el servidor**.
 Contenedor `luanti-mundo6-server`, config `server/config/luanti-mundo6.conf`.
 Modo: creativo sin daño, sin PvP, fuego ni TNT.
-Estado al 2026-12-22: mundo copiado de la tablet al Legion5 y revisado, sin desplegar.
+Desplegado el 2026-12-22.
 
 ## Antes de importar (con el mundo en el Legion5)
 
