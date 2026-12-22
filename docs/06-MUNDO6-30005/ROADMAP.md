@@ -6,7 +6,7 @@
 - [ ] Recibir el mundo de la tablet y confirmar `gameid`, backends y versiones.
 - [ ] Definir modo de juego.
 - [ ] Contraseña de `gabo`.
-- [ ] Regla de ingreso 30005/udp en Oracle Cloud.
+- [x] Regla de ingreso 30005/udp en Oracle Cloud (2026-12-22).
 - [ ] Importar y desplegar (ver README).
 
 ## 2. Después de abrir

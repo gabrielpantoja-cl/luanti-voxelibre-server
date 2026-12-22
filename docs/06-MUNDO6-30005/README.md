@@ -39,7 +39,7 @@ Estado al 2026-12-21: preparado en el repo, sin desplegar.
 
 ## Red
 
-`ufw` permite 30005/udp (2026-12-21). Falta el ingreso en la Security List de Oracle Cloud.
+`ufw` permite 30005/udp (2026-12-21) y la Security List de Oracle Cloud también (2026-12-22).
 
 ## Cambios que requieren reiniciar otros servicios
 
