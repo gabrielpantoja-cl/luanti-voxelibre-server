@@ -45,3 +45,11 @@ Desplegado el 2026-12-22.
 
 - `/gabo` desde mundo6 necesita reiniciar `wetlands-contact-relay` (lista de mundos permitidos).
 - `/mundos` muestra mundo6 en los demás mundos solo después de que cada uno se reinicie.
+
+## Historial
+
+- **2026-12-22:** importado y desplegado, creativo sin daño.
+- **2026-12-28:** activados daño y PvP (`.conf` y `world.mt`) para que los jugadores puedan batallar;
+  sigue en creativo. En `auth.sqlite` (contenedor detenido), todas las cuentas menos la del admin
+  quedaron con `interact,shout`; varias tenían todos los privilegios. Respaldos previos en el home
+  del VPS: `mundo6-auth.sqlite.bak-20261228` y `mundo6-world.mt.bak-20261228`.
