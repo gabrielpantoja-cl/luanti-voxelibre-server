@@ -1,3 +1,24 @@
+# Avisos de entradas y salidas a Discord: un sidecar por mundo. Lee SOLO el log de su
+# mundo (volumen luanti-logs-*, solo lectura). Nunca montar docker.sock: equivale a
+# root en el host. Ver docs/00-SHARED/operations/DISCORD_NOTIFICATIONS.md
+x-discord-notifier: &discord-notifier
+  image: curlimages/curl:8.10.1
+  restart: unless-stopped
+  init: true
+  user: "65534:65534"
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  entrypoint: ["sh", "/scripts/discord-notifier.sh"]
+  tmpfs:
+    - /tmp:noexec,nosuid,size=1m,mode=1777
+  mem_limit: 32m
+  cpus: 0.2
+  pids_limit: 32
+  networks:
+    - luanti-network
 
 services:
   wetlands-contact-relay:
@@ -45,11 +66,12 @@ services:
       - ./server/worlds:/config/.minetest/worlds
       - ./server/games:/config/.minetest/games
       - ./server/backups:/backups
+      - luanti-logs-original:/config/logs
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Santiago
-      - CLI_ARGS=--worldname original
+      - CLI_ARGS=--worldname original --logfile /config/logs/debug.txt
     healthcheck:
       test: ["CMD", "sh", "-c", "netstat -tulpn | grep :30000"]
       interval: 30s
@@ -87,51 +109,33 @@ services:
 
   # Discord notifier - Notificaciones de conexiones de jugadores
   discord-notifier:
-    image: alpine:latest
+    <<: *discord-notifier
     container_name: luanti-discord-notifier
-    restart: unless-stopped
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./scripts:/scripts:ro
+      - ./scripts/discord-notifier.sh:/scripts/discord-notifier.sh:ro
+      - luanti-logs-original:/logs:ro
     environment:
       - TZ=America/Santiago
-      - CONTAINER_NAME=luanti-voxelibre-server
       - SERVER_LABEL=Wetlands 🌱
       - SERVER_PORT=30000
       - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
-    command: >
-      sh -c "
-        apk add --no-cache curl docker-cli bash &&
-        bash /scripts/discord-notifier.sh
-      "
     depends_on:
       - luanti-server
-    networks:
-      - luanti-network
 
   # Discord notifier para Valdivia
   discord-notifier-valdivia:
-    image: alpine:latest
+    <<: *discord-notifier
     container_name: luanti-discord-notifier-valdivia
-    restart: unless-stopped
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./scripts:/scripts:ro
+      - ./scripts/discord-notifier.sh:/scripts/discord-notifier.sh:ro
+      - luanti-logs-valdivia:/logs:ro
     environment:
       - TZ=America/Santiago
-      - CONTAINER_NAME=luanti-valdivia-server
       - SERVER_LABEL=Valdivia 🏙️
       - SERVER_PORT=30001
       - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
-    command: >
-      sh -c "
-        apk add --no-cache curl docker-cli bash &&
-        bash /scripts/discord-notifier.sh
-      "
     depends_on:
       - luanti-valdivia
-    networks:
-      - luanti-network
 
   # =============================================
   # VALDIVIA - Ciudad real desde OpenStreetMap
@@ -157,11 +161,12 @@ services:
       - ./server/mods:/config/.minetest/mods
       - ./server/worlds/valdivia:/config/.minetest/worlds/valdivia
       - ./server/games:/config/.minetest/games
+      - luanti-logs-valdivia:/config/logs
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Santiago
-      - CLI_ARGS=--worldname valdivia --port 30001
+      - CLI_ARGS=--worldname valdivia --port 30001 --logfile /config/logs/debug.txt
     depends_on:
       - luanti-server
     networks:
@@ -186,11 +191,12 @@ services:
       - ./server/mods:/config/.minetest/mods
       - ./server/worlds/67:/config/.minetest/worlds/67
       - ./server/games:/config/.minetest/games
+      - luanti-logs-67:/config/logs
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Santiago
-      - CLI_ARGS=--worldname 67 --gameid mineclonia
+      - CLI_ARGS=--worldname 67 --gameid mineclonia --logfile /config/logs/debug.txt
     healthcheck:
       test: ["CMD", "sh", "-c", "netstat -tulpn | grep :30000"]
       interval: 30s
@@ -204,27 +210,18 @@ services:
 
   # Discord notifier para 67
   discord-notifier-67:
-    image: alpine:latest
+    <<: *discord-notifier
     container_name: luanti-discord-notifier-67
-    restart: unless-stopped
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./scripts:/scripts:ro
+      - ./scripts/discord-notifier.sh:/scripts/discord-notifier.sh:ro
+      - luanti-logs-67:/logs:ro
     environment:
       - TZ=America/Santiago
-      - CONTAINER_NAME=luanti-67-server
       - SERVER_LABEL=67 🍎
       - SERVER_PORT=30002
       - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
-    command: >
-      sh -c "
-        apk add --no-cache curl docker-cli bash &&
-        bash /scripts/discord-notifier.sh
-      "
     depends_on:
       - luanti-67
-    networks:
-      - luanti-network
 
   # =============================================
   # CTF - Capture The Flag (rubenwardy)
@@ -249,11 +246,12 @@ services:
       - ./server/mods:/config/.minetest/mods
       - ./server/worlds/ctf:/config/.minetest/worlds/ctf
       - ./server/games:/config/.minetest/games
+      - luanti-logs-ctf:/config/logs
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Santiago
-      - CLI_ARGS=--worldname ctf --gameid capturetheflag
+      - CLI_ARGS=--worldname ctf --gameid capturetheflag --logfile /config/logs/debug.txt
     healthcheck:
       test: ["CMD", "sh", "-c", "netstat -tulpn | grep :30000"]
       interval: 30s
@@ -267,27 +265,18 @@ services:
 
   # Discord notifier para CTF
   discord-notifier-ctf:
-    image: alpine:latest
+    <<: *discord-notifier
     container_name: luanti-discord-notifier-ctf
-    restart: unless-stopped
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./scripts:/scripts:ro
+      - ./scripts/discord-notifier.sh:/scripts/discord-notifier.sh:ro
+      - luanti-logs-ctf:/logs:ro
     environment:
       - TZ=America/Santiago
-      - CONTAINER_NAME=luanti-ctf-server
       - SERVER_LABEL=CTF ⚔️
       - SERVER_PORT=30003
       - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
-    command: >
-      sh -c "
-        apk add --no-cache curl docker-cli bash &&
-        bash /scripts/discord-notifier.sh
-      "
     depends_on:
       - luanti-ctf
-    networks:
-      - luanti-network
 
   # =============================================
   # PLANO - Mundo plano creativo Mineclonia (puerto 30004)
@@ -310,13 +299,14 @@ services:
       - ./server/mods:/config/.minetest/mods
       - ./server/worlds/plano:/config/.minetest/worlds/plano
       - ./server/games:/config/.minetest/games
+      - luanti-logs-plano:/config/logs
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Santiago
       # --gameid explicito: Luanti no lee default_game del conf cuando el
       # world.mt no existe aun (y sin world.mt el server ignora el bind mount).
-      - CLI_ARGS=--worldname plano --gameid mineclonia
+      - CLI_ARGS=--worldname plano --gameid mineclonia --logfile /config/logs/debug.txt
     healthcheck:
       test: ["CMD", "sh", "-c", "netstat -tulpn | grep :30000"]
       interval: 30s
@@ -330,27 +320,18 @@ services:
 
   # Discord notifier para Plano
   discord-notifier-plano:
-    image: alpine:latest
+    <<: *discord-notifier
     container_name: luanti-discord-notifier-plano
-    restart: unless-stopped
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./scripts:/scripts:ro
+      - ./scripts/discord-notifier.sh:/scripts/discord-notifier.sh:ro
+      - luanti-logs-plano:/logs:ro
     environment:
       - TZ=America/Santiago
-      - CONTAINER_NAME=luanti-plano-server
       - SERVER_LABEL=Plano 🟩
       - SERVER_PORT=30004
       - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
-    command: >
-      sh -c "
-        apk add --no-cache curl docker-cli bash &&
-        bash /scripts/discord-notifier.sh
-      "
     depends_on:
       - luanti-plano
-    networks:
-      - luanti-network
 
   # =============================================
   # MUNDO6 - Mineclonia importado desde una tablet (puerto 30005)
@@ -369,12 +350,13 @@ services:
       - ./server/mods:/config/.minetest/mods
       - ./server/worlds/mundo6:/config/.minetest/worlds/mundo6
       - ./server/games:/config/.minetest/games
+      - luanti-logs-mundo6:/config/logs
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Santiago
       # gameid a confirmar contra el world.mt importado de la tablet.
-      - CLI_ARGS=--worldname mundo6 --gameid mineclonia
+      - CLI_ARGS=--worldname mundo6 --gameid mineclonia --logfile /config/logs/debug.txt
     healthcheck:
       test: ["CMD", "sh", "-c", "netstat -tulpn | grep :30000"]
       interval: 30s
@@ -388,27 +370,18 @@ services:
 
   # Discord notifier para Mundo6
   discord-notifier-mundo6:
-    image: alpine:latest
+    <<: *discord-notifier
     container_name: luanti-discord-notifier-mundo6
-    restart: unless-stopped
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./scripts:/scripts:ro
+      - ./scripts/discord-notifier.sh:/scripts/discord-notifier.sh:ro
+      - luanti-logs-mundo6:/logs:ro
     environment:
       - TZ=America/Santiago
-      - CONTAINER_NAME=luanti-mundo6-server
       - SERVER_LABEL=Mundo6 🧱
       - SERVER_PORT=30005
       - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
-    command: >
-      sh -c "
-        apk add --no-cache curl docker-cli bash &&
-        bash /scripts/discord-notifier.sh
-      "
     depends_on:
       - luanti-mundo6
-    networks:
-      - luanti-network
 
 networks:
   luanti-network:
@@ -416,3 +389,10 @@ networks:
 
 volumes:
   wetlands-contact-relay-data:
+  # debug.txt de cada mundo; lo escribe el mundo y lo lee su discord-notifier
+  luanti-logs-original:
+  luanti-logs-valdivia:
+  luanti-logs-67:
+  luanti-logs-ctf:
+  luanti-logs-plano:
+  luanti-logs-mundo6:

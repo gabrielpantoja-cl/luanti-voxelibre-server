@@ -3,47 +3,40 @@
 ## Resumen
 
 Cada vez que un jugador se conecta o desconecta de cualquier mundo Luanti del
-servidor Wetlands (puertos 30000/30001/30002/30003/30004), llega un mensaje al canal
+servidor Wetlands (puertos 30000 a 30005), llega un mensaje al canal
 de Discord configurado. El sistema se implementa con un **sidecar de Docker**
 por mundo, no es un mod del juego.
 
 ## Arquitectura
 
 ```
-┌──────────────────────────────────────────────────────────────────────────────┐
-│ docker compose                                                               │
-│                                                                               │
-│  luanti-voxelibre-server ──┐                                                  │
-│  luanti-valdivia-server ───┤ cada uno tiene su sidecar gemelo:               │
-│  luanti-gaelsin-server ────┤   discord-notifier                               │
-│  luanti-plano-server ──────┤   discord-notifier-valdivia                      │
-│  luanti-mineclonia-server ─┘   discord-notifier-gaelsin                       │
-│                                   discord-notifier-plano                      │
-│                                   discord-notifier-mineclonia                 │
-└──────────────────────────────────────────────────────────────────────────────┘
+mundo (luanti-*) ──escribe──> volumen luanti-logs-<mundo> ──solo lectura──> discord-notifier* ──> Discord
+                              debug.txt
 ```
 
-Cada sidecar (`alpine + curl + docker-cli + bash`) ejecuta
-`scripts/discord-notifier.sh`, que usa `docker logs -f` contra el contenedor
-del juego correspondiente. Cuando detecta un `ACTION[Server]: NOMBRE joins/leaves game`
-extrae el nombre y publica un `POST` al webhook.
+- El mundo corre con `--logfile /config/logs/debug.txt` y `debug_log_level = action`. Con `warning`, las
+  entradas y salidas no quedan en el archivo y **el notificador se queda mudo sin dar error**.
+- Cada sidecar ejecuta `scripts/discord-notifier.sh` (sh de BusyBox, imagen `curlimages/curl`), que sigue
+  ese archivo con `tail -F` y publica un `POST` al webhook por cada entrada o salida.
+- Solo acepta líneas completas del servidor: escribir "joins game" en el chat no genera un aviso.
+
+**Seguridad:** el sidecar no es root, no tiene capacidades, su disco es de solo lectura y solo ve el log de su
+mundo. Hasta 2026-12-30 montaba `/var/run/docker.sock` para leer `docker logs`, lo que equivale a ser root
+en el host, e instalaba paquetes de internet en cada arranque. **No volver a montar `docker.sock`.**
 
 ## Sidecars (`docker-compose.yml`)
 
-| Sidecar | Contenedor que monitorea | Identificación en el mensaje |
-|---|---|---|
-| `discord-notifier` | `luanti-voxelibre-server` | `Wetlands 🌱 [30000]` |
-| `discord-notifier-valdivia` | `luanti-valdivia-server` | `Valdivia 🏙️ [30001]` |
-| `discord-notifier-gaelsin` | `luanti-gaelsin-server` | `GAELSIN ⚔️ [30002]` |
-| `discord-notifier-plano` | `luanti-plano-server` | `Plano 🟩 [30003]` |
-| `discord-notifier-mineclonia` | `luanti-mineclonia-server` | `Mineclonia 🎮 [30004]` |
+| Sidecar | Volumen que lee | `SERVER_LABEL` | Puerto |
+|---|---|---|---|
+| `discord-notifier` | `luanti-logs-original` | `Wetlands 🌱` | 30000 |
+| `discord-notifier-valdivia` | `luanti-logs-valdivia` | `Valdivia 🏙️` | 30001 |
+| `discord-notifier-67` | `luanti-logs-67` | `67 🍎` | 30002 |
+| `discord-notifier-ctf` | `luanti-logs-ctf` | `CTF ⚔️` | 30003 |
+| `discord-notifier-plano` | `luanti-logs-plano` | `Plano 🟩` | 30004 |
+| `discord-notifier-mundo6` | `luanti-logs-mundo6` | `Mundo6 🧱` | 30005 |
 
-Los 5 sidecars comparten la **misma variable de entorno `DISCORD_WEBHOOK_URL`**
-(la URL del webhook se lee desde `.env` en la raíz). Eso significa: **un único
-canal de Discord para los 5 mundos**, diferenciados solo por el `SERVER_LABEL`
-dentro del texto. Si quieres un canal por mundo, hay que crear 5 webhooks
-distintos y 5 variables (`DISCORD_WEBHOOK_URL_WETLANDS`, `_VALDIVIA`, etc.) y
-asignarlas en el bloque `environment` de cada sidecar.
+Lo común está en el bloque `x-discord-notifier` del compose. Los 6 comparten `DISCORD_WEBHOOK_URL` (`.env`):
+**un único canal de Discord**, y el mundo se distingue por `SERVER_LABEL`.
 
 ## Formato del mensaje
 
@@ -61,7 +54,7 @@ ocupa menos ancho.
 | Evento | Fila 1 | Fila 2 | Fila 3 |
 |---|---|---|---|
 | Jugador conecta | `🟢 **<nombre>** entró` | `📍 <ciudad>, <país> · <ip-enmascarada>` | `<emoji> <mundo> · :<puerto>` |
-| Jugador desconecta | `🔴 **<nombre>** salió` | `⏱️ <duración> jugando` | igual |
+| Jugador desconecta o se le corta la conexión (`times out`) | `🔴 **<nombre>** salió` | `⏱️ <duración> jugando` | igual |
 | Inicio del notifier | `🤖 **Monitor activo**` | `✅ Aviso cada entrada y salida` | igual |
 
 - **Fila del mundo**: sale de `SERVER_LABEL`; el último token (el emoji) pasa a
@@ -128,19 +121,46 @@ En `docker-compose.yml`, cada sidecar toma:
 
 ```yaml
 environment:
-  - CONTAINER_NAME=luanti-<mundo>-server
   - SERVER_LABEL=<Label mostrado>
   - SERVER_PORT=<Puerto público>
   - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
 ```
 
-`CONTAINER_NAME`, `SERVER_LABEL` y `SERVER_PORT` se pueden sobreescribir localmente sin
-tocar el compose (definir antes de `docker compose up -d`). `SERVER_PORT` es opcional;
-si falta, la fila del mundo va sin puerto.
+`SERVER_PORT` es opcional; si falta, la fila del mundo va sin puerto.
+
+### Agregar un mundo
+
+1. En el mundo: volumen `luanti-logs-<mundo>:/config/logs`, `--logfile /config/logs/debug.txt` en `CLI_ARGS`
+   y `debug_log_level = action` en su `.conf`.
+2. En el sidecar: `<<: *discord-notifier` y el mismo volumen en `/logs:ro`.
+3. Declarar el volumen al final del compose.
+
+### Pasar del notificador antiguo al nuevo
+
+Recrea los 6 mundos, así que **desconecta a quienes estén jugando**. Hacerlo de a un mundo y sin nadie conectado:
+
+```bash
+docker compose config --quiet
+./scripts/build-conf.sh
+docker compose up -d --no-deps luanti-67 discord-notifier-67
+docker exec luanti-67-server tail -n 3 /config/logs/debug.txt   # el mundo escribe su log
+docker logs --tail 5 luanti-discord-notifier-67                 # "Siguiendo /logs/debug.txt", sin AVISO
+```
+
+Entrar y salir del mundo, confirmar los dos avisos en Discord y seguir con el próximo. Si el sidecar muestra
+`AVISO` solo porque partió antes que el mundo, es normal: toma el archivo apenas aparece.
+Para volver atrás: `git revert` del cambio, `build-conf.sh` y el mismo `up -d`.
 
 ## Pruebas
 
-Hay dos scripts auxiliares:
+Sin red ni Discord, tras tocar el script (unos 10 s):
+
+```bash
+docker run --rm --network none -v "$PWD/scripts:/s:ro" --entrypoint sh \
+  curlimages/curl:8.10.1 /s/test-discord-notifier.sh
+```
+
+Contra el webhook real hay dos scripts auxiliares:
 
 ```bash
 # Mensaje fijo de prueba (lee .env)
@@ -166,8 +186,12 @@ El label se controla con `SERVER_LABEL` en `docker-compose.yml`. Para cambiarlo:
   de que el mensaje muestre la IP completa — es intencional (privacidad).
 - **Sin rate limiting**: un reconnect inmediato genera dos mensajes. Si el
   spam es problema, habría que meter un debounce (no implementado).
-- **Si el sidecar muere**: tiene `restart: unless-stopped` pero no hay alerta
-  externa. Logs internos van a `/tmp/luanti-notifier.log` dentro del contenedor.
+- **Si el sidecar muere**: tiene `restart: unless-stopped` pero no hay alerta externa. Su log se ve con
+  `docker logs` y no incluye la IP del jugador.
+- **Tamaño de `debug.txt`**: Luanti lo rota a `debug.txt.1` al pasar los 50 MB, pero **solo al arrancar el
+  mundo**. Mundo6, el que más escribe, sumaba cerca de 1,2 MB al día en diciembre de 2026.
+- **Datos personales**: con nivel `action`, `debug.txt` guarda nombres, chat e IP completas. No sale del VPS y
+  no entra en los respaldos de mundos.
 - **No distingue bots /mods**: cualquier entrada al juego genera notificación,
   incluida reconexión rápida del mismo jugador.
 - **No funciona el `core.open_url()` desde el lado servidor** (limitación de
@@ -178,9 +202,10 @@ El label se controla con `SERVER_LABEL` en `docker-compose.yml`. Para cambiarlo:
 
 | Archivo | Rol |
 |---|---|
-| `scripts/discord-notifier.sh` | Script bash del sidecar |
+| `scripts/discord-notifier.sh` | Script del sidecar (sh de BusyBox) |
+| `scripts/test-discord-notifier.sh` | Prueba del sidecar, sin red |
 | `scripts/test-discord-notification.sh` | Test con mensaje fijo |
 | `scripts/send-discord-test.sh` | Test con mensaje custom |
-| `docker-compose.yml` | 5 servicios `discord-notifier*` |
+| `docker-compose.yml` | 6 servicios `discord-notifier*` y volúmenes `luanti-logs-*` |
 | `.env` | `DISCORD_WEBHOOK_URL` (gitignored) |
 | `docs/02-VALDIVIA-30001/operations/VALDIVIA_REMAP_Y_VEHICULOS_2026-03-22.md` | Historial (anotó el alta del sidecar de Valdivia) |

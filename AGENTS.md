@@ -49,7 +49,7 @@ There are two files that both list `load_mod_*` entries. Confusing which wins is
 Rules (verified in production, last 2026-11-10; these supersede older wording elsewhere in `docs/`):
 - A mod loads only if `world.mt` says `load_mod_X = true`; the `.conf` alone does not enable it.
 - An explicit `world.mt` line wins, so `.conf = false` is not a kill-switch. **Always edit both.**
-- Worlds run with `debug_log_level = warning`: `"action"` logs never show in `docker logs`. Confirm loads with a `"warning"` log or in-game.
+- Worlds run with `debug_log_level = action` and `--logfile /config/logs/debug.txt`: the Discord notifiers read joins/leaves from that file, so lowering the level silences them. `log_level` stays at `warning`. Never mount `docker.sock` in a sidecar.
 
 Enabling or disabling a mod in production: skill `/activar-mod` (`.conf` + `world.mt` on the VPS with sudo keeping `1000:1000` + restart + confirm + mirror sync).
 
