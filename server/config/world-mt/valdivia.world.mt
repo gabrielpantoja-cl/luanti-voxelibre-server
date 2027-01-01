@@ -82,3 +82,5 @@ load_mod_valdivia_juegos_muerte = false
 load_mod_valdivia_scp096 = true
 load_mod_valdivia_hotel_pisos = true
 load_mod_valdivia_gamer = true
+load_mod_fireworks_reimagined = true
+load_mod_wetlands_anonuevo = true

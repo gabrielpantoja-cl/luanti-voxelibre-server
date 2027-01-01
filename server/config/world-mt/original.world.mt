@@ -26,3 +26,5 @@ load_mod_wetlands_christmas = true
 load_mod_valdivia_aviso_entrada = true
 load_mod_mcl_decor = true
 load_mod_3dforniture = true
+load_mod_fireworks_reimagined = true
+load_mod_wetlands_anonuevo = true
